@@ -1,0 +1,9 @@
+{
+  "category": "半裙",
+  "rules_version": "sample-1",
+  "fields": [
+    {"key": "领型", "label": "领型", "type": "select", "required": true, "klass": 3, "options": ["V领", "方领", "圆领", "毛领"]},
+    {"key": "材质成分", "label": "材质成分", "type": "composition", "required": true, "klass": 4},
+    {"key": "风格", "label": "风格", "type": "text", "required": false, "klass": 1}
+  ]
+}

@@ -1,0 +1,1563 @@
+{
+  "schema_version": "prep-1.0",
+  "no_customer_data": true,
+  "tables": {
+    "deployment": {
+      "name": "部署信息",
+      "fields": [
+        {
+          "name": "Base ID",
+          "type": "text",
+          "description": "把这个值填进豆包提示词的 Base ID；首次运行可忽略。由 bootstrap 写入，不要手改"
+        },
+        {
+          "name": "Base链接",
+          "type": "text"
+        },
+        {
+          "name": "操作员",
+          "type": "user",
+          "multiple": false,
+          "description": "初始化完成通知的接收人：默认是运行 bootstrap 时登录飞书的人"
+        },
+        {
+          "name": "提示词写法",
+          "type": "text",
+          "description": "可直接复制进提示词的一行"
+        },
+        {
+          "name": "记录时间",
+          "type": "text"
+        }
+      ]
+    },
+    "products": {
+      "name": "商品资料",
+      "fields": [
+        {
+          "name": "款式键",
+          "type": "text",
+          "description": "本款精确唯一键"
+        },
+        {
+          "name": "本款全尺码JSON",
+          "type": "text",
+          "description": "由本款全部SKU生成，保留来源；与售卖范围分离"
+        },
+        {
+          "name": "本款全颜色JSON",
+          "type": "text",
+          "description": "由本款全部颜色生成，决定单色/多色首图"
+        },
+        {
+          "name": "单色Logo产品合成图",
+          "type": "attachment"
+        },
+        {
+          "name": "多色Logo合成图",
+          "type": "attachment"
+        },
+        {
+          "name": "商品细节图",
+          "type": "attachment"
+        },
+        {
+          "name": "模特信息与尺码图",
+          "type": "attachment"
+        },
+        {
+          "name": "图片待补说明",
+          "type": "text"
+        },
+        {
+          "name": "商品名称",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "源叶子类目",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "源事实JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "SKU组合JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "来源版本",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "来源SHA256",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "原始资料",
+          "type": "attachment",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "资料负责人",
+          "type": "user",
+          "multiple": false
+        },
+        {
+          "name": "资料性质",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "真实客户资料"
+            },
+            {
+              "name": "模拟演示"
+            }
+          ]
+        },
+        {
+          "name": "标题",
+          "type": "text"
+        },
+        {
+          "name": "类目",
+          "type": "text"
+        },
+        {
+          "name": "批次",
+          "type": "link",
+          "link_target_key": "batches",
+          "bidirectional": false
+        },
+        {
+          "name": "收集完成",
+          "type": "checkbox"
+        },
+        {
+          "name": "已确认",
+          "type": "checkbox"
+        },
+        {
+          "name": "缺项数",
+          "type": "number",
+          "style": {
+            "type": "plain",
+            "precision": 0
+          },
+          "description": "必填却没有值的字段行数，由 batch_status 写入（lookup 在自动化消息里取不到值，故用数字字段）"
+        },
+        {
+          "name": "待确认数",
+          "type": "number",
+          "style": {
+            "type": "plain",
+            "precision": 0
+          },
+          "description": "算出来但未经运营确认的字段行数，由 batch_status 写入"
+        },
+        {
+          "name": "资料状态",
+          "type": "formula",
+          "expression": "IF([收集完成], IF([已确认], \"已确认\", \"待确认\"), \"资料收集中\")",
+          "description": "资料收集中 / 待确认 / 已确认；收集完成即进确认，缺项不再是独立状态（在确认视图里表现为状态=缺失的行）"
+        },
+        {
+          "name": "草稿状态",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "未开始"
+            },
+            {
+              "name": "填充中"
+            },
+            {
+              "name": "草稿已保存"
+            },
+            {
+              "name": "阻塞"
+            },
+            {
+              "name": "未知"
+            }
+          ]
+        },
+        {
+          "name": "草稿ID",
+          "type": "text"
+        },
+        {
+          "name": "主图来源",
+          "type": "text"
+        },
+        {
+          "name": "阻塞原因",
+          "type": "text"
+        },
+        {
+          "name": "字段差异摘要",
+          "type": "text"
+        },
+        {
+          "name": "耗时秒",
+          "type": "number",
+          "style": {
+            "type": "plain",
+            "precision": 0
+          }
+        },
+        {
+          "name": "执行运营",
+          "type": "user",
+          "multiple": false,
+          "description": "由 ingest_erp 从批次表复制；自动化消息的接收人必须是人员字段，lookup 取不到值"
+        },
+        {
+          "name": "通知状态",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "无"
+            },
+            {
+              "name": "待确认"
+            }
+          ],
+          "only_when": {
+            "notify_trigger": "select-field"
+          }
+        }
+      ]
+    },
+    "sku_images": {
+      "name": "SKU图片明细",
+      "fields": [
+        {
+          "name": "商品编码",
+          "type": "text"
+        },
+        {
+          "name": "关联商品",
+          "type": "link",
+          "link_target_key": "products",
+          "bidirectional": false
+        },
+        {
+          "name": "颜色",
+          "type": "text"
+        },
+        {
+          "name": "尺码",
+          "type": "text"
+        },
+        {
+          "name": "SKU原始图片",
+          "type": "attachment",
+          "description": "客户上传本款色原件，不借他款图"
+        },
+        {
+          "name": "SKU图片说明",
+          "type": "text"
+        }
+      ]
+    },
+    "assets": {
+      "name": "素材原件",
+      "fields": [
+        {
+          "name": "素材键",
+          "type": "text"
+        },
+        {
+          "name": "素材作用域",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "本款素材"
+            },
+            {
+              "name": "通用素材"
+            },
+            {
+              "name": "模板示例"
+            }
+          ]
+        },
+        {
+          "name": "图片用途",
+          "type": "text"
+        },
+        {
+          "name": "适用条件JSON",
+          "type": "text"
+        },
+        {
+          "name": "通用素材启用",
+          "type": "checkbox"
+        },
+        {
+          "name": "确认顺序",
+          "type": "number",
+          "style": {
+            "type": "plain",
+            "precision": 0
+          }
+        },
+        {
+          "name": "重复素材说明",
+          "type": "text"
+        },
+        {
+          "name": "关联商品",
+          "type": "link",
+          "link_target_key": "products",
+          "bidirectional": false
+        },
+        {
+          "name": "原件",
+          "type": "attachment",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "用途",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "来源证据",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "内容SHA256",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "审核状态",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "待核实"
+            },
+            {
+              "name": "本款已确认"
+            },
+            {
+              "name": "模拟演示"
+            }
+          ]
+        },
+        {
+          "name": "宽度",
+          "type": "number",
+          "style": {
+            "type": "plain",
+            "precision": 0
+          }
+        },
+        {
+          "name": "高度",
+          "type": "number",
+          "style": {
+            "type": "plain",
+            "precision": 0
+          }
+        }
+      ]
+    },
+    "runs": {
+      "name": "草稿实验流水",
+      "fields": [
+        {
+          "name": "流水键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "关联商品",
+          "type": "link",
+          "link_target_key": "products",
+          "bidirectional": false
+        },
+        {
+          "name": "店铺",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "叶子类目",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "输入Hash",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "计划Hash",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "身份键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "状态",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "准备中"
+            },
+            {
+              "name": "执行中"
+            },
+            {
+              "name": "保存中"
+            },
+            {
+              "name": "已存草稿"
+            },
+            {
+              "name": "已存有差异"
+            },
+            {
+              "name": "保存未知"
+            },
+            {
+              "name": "阻塞"
+            }
+          ]
+        },
+        {
+          "name": "草稿ID",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "草稿URL",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "核对结果JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "待补数",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "平台默认JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "阶段耗时JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "技术证据",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "操作负责人",
+          "type": "user",
+          "multiple": false
+        }
+      ]
+    },
+    "observations": {
+      "name": "现场字段观察",
+      "fields": [
+        {
+          "name": "观察键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "关联流水",
+          "type": "link",
+          "link_target_key": "runs",
+          "bidirectional": false
+        },
+        {
+          "name": "店铺",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "叶子类目",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "字段键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "字段名称",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "控件类型",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "单位",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "页面阶段",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "依赖上下文JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "选项与ID JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "观察完整性",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "已完整读取当前范围"
+            },
+            {
+              "name": "部分已读"
+            },
+            {
+              "name": "未读"
+            }
+          ]
+        },
+        {
+          "name": "来源URL",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "观察时间",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "证据Hash",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "保存影响",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "验证层级",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "未测"
+            },
+            {
+              "name": "本次发现"
+            },
+            {
+              "name": "本次已存"
+            },
+            {
+              "name": "本次回读一致"
+            },
+            {
+              "name": "客户冷启动已验"
+            }
+          ]
+        }
+      ]
+    },
+    "gaps": {
+      "name": "规则缺口补料",
+      "fields": [
+        {
+          "name": "缺口编号",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "关联商品",
+          "type": "link",
+          "link_target_key": "products",
+          "bidirectional": false
+        },
+        {
+          "name": "关联流水",
+          "type": "link",
+          "link_target_key": "runs",
+          "bidirectional": false
+        },
+        {
+          "name": "关联观察",
+          "type": "link",
+          "link_target_key": "observations",
+          "bidirectional": false
+        },
+        {
+          "name": "字段键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "源单元格原值",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "来源证据",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "缺口类型",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "缺事实"
+            },
+            {
+              "name": "无映射"
+            },
+            {
+              "name": "同名不唯一"
+            },
+            {
+              "name": "新控件"
+            },
+            {
+              "name": "规则冲突"
+            },
+            {
+              "name": "资质"
+            },
+            {
+              "name": "保存未知"
+            },
+            {
+              "name": "平台默认"
+            }
+          ]
+        },
+        {
+          "name": "状态",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "待补"
+            },
+            {
+              "name": "待核实"
+            },
+            {
+              "name": "本款已确认"
+            },
+            {
+              "name": "有冲突"
+            },
+            {
+              "name": "模拟演示"
+            }
+          ]
+        },
+        {
+          "name": "草稿影响",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "补料负责人",
+          "type": "user",
+          "multiple": false
+        },
+        {
+          "name": "补充答案",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "证据附件",
+          "type": "attachment",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "补充说明",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        }
+      ]
+    },
+    "candidates": {
+      "name": "规则候选",
+      "fields": [
+        {
+          "name": "候选键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "关联商品",
+          "type": "link",
+          "link_target_key": "products",
+          "bidirectional": false
+        },
+        {
+          "name": "关联观察",
+          "type": "link",
+          "link_target_key": "observations",
+          "bidirectional": false
+        },
+        {
+          "name": "店铺",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "叶子类目",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "字段键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "依赖Hash",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "原值",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "目标值与ID JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "映射JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "候选依据",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "状态",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "candidate"
+            },
+            {
+              "name": "reviewing"
+            },
+            {
+              "name": "approved"
+            },
+            {
+              "name": "disabled"
+            }
+          ]
+        },
+        {
+          "name": "版本",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "业务已确认",
+          "type": "checkbox"
+        },
+        {
+          "name": "技术已核验",
+          "type": "checkbox"
+        },
+        {
+          "name": "审核人",
+          "type": "user",
+          "multiple": false
+        },
+        {
+          "name": "批准Hash",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "适用范围与例外",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "回归证据",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          },
+          "description": ""
+        },
+        {
+          "name": "规则作用域",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "本款"
+            },
+            {
+              "name": "类目"
+            },
+            {
+              "name": "店铺"
+            }
+          ]
+        },
+        {
+          "name": "确认原文",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "确认来源",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "规则内容JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "确认时间",
+          "type": "datetime",
+          "style": {
+            "format": "yyyy/MM/dd HH:mm"
+          }
+        }
+      ]
+    },
+    "field_dictionary": {
+      "name": "平台字段字典",
+      "fields": [
+        {
+          "name": "字段键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "平台字段名",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "适用店铺",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "叶子类目",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "页面模式",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "控件类型",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "number"
+            },
+            {
+              "name": "enum"
+            },
+            {
+              "name": "multi_enum"
+            },
+            {
+              "name": "material"
+            },
+            {
+              "name": "range"
+            },
+            {
+              "name": "attachment"
+            },
+            {
+              "name": "sku_table"
+            },
+            {
+              "name": "unknown"
+            }
+          ]
+        },
+        {
+          "name": "单位",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "必填条件JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "依赖字段JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "允许自定义",
+          "type": "checkbox"
+        },
+        {
+          "name": "采集状态",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "部分观察"
+            },
+            {
+              "name": "身份已核"
+            },
+            {
+              "name": "完整已核"
+            },
+            {
+              "name": "待更新"
+            }
+          ]
+        },
+        {
+          "name": "字段身份",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "字典版本",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "证据URL",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        }
+      ]
+    },
+    "option_dictionary": {
+      "name": "平台选项字典",
+      "fields": [
+        {
+          "name": "选项记录键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "所属平台字段",
+          "type": "link",
+          "link_target_key": "field_dictionary",
+          "bidirectional": false
+        },
+        {
+          "name": "显示名称",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "平台选项身份",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "父级路径",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "选项来源",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "当前菜单"
+            },
+            {
+              "name": "当前选中"
+            },
+            {
+              "name": "已核标准"
+            },
+            {
+              "name": "已核自定义"
+            },
+            {
+              "name": "未知"
+            }
+          ]
+        },
+        {
+          "name": "核验状态",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "标签已读"
+            },
+            {
+              "name": "身份已核"
+            },
+            {
+              "name": "过期待核"
+            }
+          ]
+        },
+        {
+          "name": "禁用",
+          "type": "checkbox"
+        },
+        {
+          "name": "上下文JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "字典版本",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "证据URL",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        }
+      ]
+    },
+    "rules": {
+      "name": "字段填写规则",
+      "fields": [
+        {
+          "name": "规则编号",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "目标字段键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "适用店铺",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "范围级别",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "通用"
+            },
+            {
+              "name": "店铺"
+            },
+            {
+              "name": "类目"
+            },
+            {
+              "name": "商品"
+            },
+            {
+              "name": "SKU"
+            }
+          ]
+        },
+        {
+          "name": "生效范围键",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "引擎配置JSON",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "配置指纹",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "状态",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "草案"
+            },
+            {
+              "name": "待审核"
+            },
+            {
+              "name": "已生效"
+            },
+            {
+              "name": "停用"
+            }
+          ]
+        },
+        {
+          "name": "业务已确认",
+          "type": "checkbox"
+        },
+        {
+          "name": "解释器已校验",
+          "type": "checkbox"
+        },
+        {
+          "name": "技术已核验",
+          "type": "checkbox"
+        },
+        {
+          "name": "版本",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "修订依据",
+          "type": "text",
+          "style": {
+            "type": "plain"
+          }
+        },
+        {
+          "name": "关联平台字段",
+          "type": "link",
+          "link_target_key": "field_dictionary",
+          "bidirectional": false
+        }
+      ]
+    },
+    "batches": {
+      "name": "批次表",
+      "fields": [
+        {
+          "name": "批次号",
+          "type": "text"
+        },
+        {
+          "name": "目标店铺",
+          "type": "text"
+        },
+        {
+          "name": "执行运营",
+          "type": "user",
+          "multiple": false
+        }
+      ]
+    },
+    "fields": {
+      "name": "款字段表",
+      "fields": [
+        {
+          "name": "字段键",
+          "type": "text"
+        },
+        {
+          "name": "款",
+          "type": "link",
+          "link_target_key": "products",
+          "bidirectional": false
+        },
+        {
+          "name": "字段名",
+          "type": "text"
+        },
+        {
+          "name": "值",
+          "type": "text"
+        },
+        {
+          "name": "来源",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "人工"
+            },
+            {
+              "name": "ERP"
+            },
+            {
+              "name": "水洗标OCR"
+            },
+            {
+              "name": "看图"
+            },
+            {
+              "name": "默认值"
+            }
+          ]
+        },
+        {
+          "name": "置信度",
+          "type": "number",
+          "style": {
+            "type": "plain",
+            "precision": 2
+          }
+        },
+        {
+          "name": "必填",
+          "type": "checkbox"
+        },
+        {
+          "name": "状态",
+          "type": "select",
+          "multiple": false,
+          "options": [
+            {
+              "name": "已填"
+            },
+            {
+              "name": "缺失"
+            },
+            {
+              "name": "待确认"
+            }
+          ]
+        },
+        {
+          "name": "证据",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "page_deliverables": [
+    "数据表",
+    "草稿实验流水按状态kanban",
+    "规则缺口补料表单"
+  ],
+  "form": {
+    "table_key": "gaps",
+    "visible": [
+      "缺口编号",
+      "补充答案",
+      "证据附件",
+      "补充说明"
+    ],
+    "required": [
+      "缺口编号",
+      "补充答案"
+    ],
+    "share": "客户明确组织范围后配置，不默认公开"
+  },
+  "workflows": [],
+  "note": "lab-1.3:独立字段/选项字典、声明式可变规则；业务确认/解释器校验/UI核验分开。助手跟随实际售卖SKU；当前项目升级不证明客户冷启动。",
+  "views": [
+    {
+      "table_key": "fields",
+      "name": "商品确认视图",
+      "type": "grid",
+      "group": {
+        "group_config": [
+          {
+            "field": "款",
+            "desc": false
+          }
+        ]
+      },
+      "visible_fields": [
+        "款",
+        "字段名",
+        "值",
+        "来源",
+        "置信度",
+        "状态",
+        "证据"
+      ]
+    }
+  ]
+}

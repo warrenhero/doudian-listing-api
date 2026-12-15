@@ -1,0 +1,30 @@
+{
+  "workflow_mode": "skill",
+  "notify_trigger": "formula",
+  "server_added_defaults": [
+    "client_token",
+    "create_time",
+    "creator_id",
+    "update_time",
+    "updater_id",
+    "workflow_id",
+    "status",
+    "children",
+    "trigger_control_list",
+    "button_config",
+    "content_type",
+    "title_template_color",
+    "style",
+    "extra_info"
+  ],
+  "normalize_rules": [
+    "next:null 等同于缺省",
+    "btn_list:[] 等同于缺省",
+    "option 值的 id 按名称反查后忽略",
+    "steps 按 id 排序"
+  ],
+  "host_verified": true,
+  "verified_on": "2026-11-30",
+  "verified_with": "本机 lark-cli 1.0.100，用户身份 王勇；未在豆包宿主内验证",
+  "host_note": "2026-11-30 豆包自述：Python 3.13、lark-cli 1.0.114 已登录用户身份；workflow 创建能力仍须在宿主内实测"
+}

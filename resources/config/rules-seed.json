@@ -1,0 +1,21 @@
+{
+  "title": {
+    "template": "曲阳 ANGE SUNNY 【{明星同款}{材质}{衣服特征}】",
+    "slots": {"明星同款": "", "爆款词": "", "品牌": "ANGE SUNNY"}
+  },
+  "defaults": {
+    "草稿价": 99999,
+    "初始库存": 0,
+    "身高": {"最小": 155, "最大": 175},
+    "体重区间": {
+      "XS": {"最小": 80, "最大": 95},
+      "S": {"最小": 95, "最大": 105},
+      "M": {"最小": 105, "最大": 115},
+      "L": {"最小": 115, "最大": 130}
+    },
+    "首次上新现货发货时间": {"小时": 48}
+  },
+  "vision_threshold": 0.7,
+  "always_confirm": [],
+  "manual_required_fields": [{"key": "包邮", "label": "包邮", "type": "select", "required": true, "allow_custom": false, "options": ["包邮", "不包邮"], "default": "包邮", "klass": 4}]
+}

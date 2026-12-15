@@ -1,0 +1,1811 @@
+{
+ "categories": [
+  {
+   "category_id": 1000003292,
+   "path": "服装 > 童装 > 夹克",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003293,
+   "path": "服装 > 童装 > 披风/斗篷",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003294,
+   "path": "服装 > 童装 > 棉衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003295,
+   "path": "服装 > 童装 > 羽绒服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003298,
+   "path": "服装 > 童装 > 西装外套",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003299,
+   "path": "服装 > 童装 > 马甲",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003300,
+   "path": "服装 > 童装 > 衬衫",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003301,
+   "path": "服装 > 童装 > T恤/Polo衫",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003303,
+   "path": "服装 > 童装 > 牛仔裤",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003304,
+   "path": "服装 > 童装 > 休闲裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 702,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003305,
+   "path": "服装 > 童装 > 运动裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003306,
+   "path": "服装 > 童装 > 其他裤子",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003307,
+   "path": "服装 > 童装 > 连衣裙",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003308,
+   "path": "服装 > 童装 > 半身裙",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003309,
+   "path": "服装 > 童装 > 卫衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003310,
+   "path": "服装 > 童装 > 民族服装",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003312,
+   "path": "服装 > 童装 > 羊毛衫",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003313,
+   "path": "服装 > 童装 > 背心/吊带",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003314,
+   "path": "服装 > 童装 > 其他外套",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003315,
+   "path": "服装 > 童装 > 风衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003316,
+   "path": "服装 > 童装 > 冲锋衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003318,
+   "path": "服装 > 童装 > 防晒服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 647,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003319,
+   "path": "服装 > 童装 > 抓绒衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 695,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003320,
+   "path": "服装 > 童装 > 软壳衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 690,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003322,
+   "path": "服装 > 童装 > 反穿衣/罩衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003323,
+   "path": "服装 > 童装 > 连体衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003324,
+   "path": "服装 > 童装 > 婴儿连身衣/爬服/哈衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003326,
+   "path": "服装 > 童装 > 其他童装",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003327,
+   "path": "服装 > 特殊服装 > 婚纱/礼服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 594,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003328,
+   "path": "服装 > 特殊服装 > 二次元服装",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 1203,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003329,
+   "path": "服装 > 特殊服装 > 行业制服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 762,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003330,
+   "path": "服装 > 特殊服装 > 其他特殊服装",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 980,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003331,
+   "path": "服装 > 女装 > 夹克",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003332,
+   "path": "服装 > 女装 > 棉衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 596,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003333,
+   "path": "服装 > 女装 > 羽绒服",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 600,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003334,
+   "path": "服装 > 女装 > 西裤",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 597,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003335,
+   "path": "服装 > 女装 > 西装外套",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 595,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003336,
+   "path": "服装 > 女装 > 西装套装",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 596,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003337,
+   "path": "服装 > 女装 > 衬衫",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 623,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003338,
+   "path": "服装 > 女装 > T恤/Polo衫",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 1038,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003339,
+   "path": "服装 > 女装 > 短裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 599,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003346,
+   "path": "服装 > 女装 > 连衣裙",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 803,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003347,
+   "path": "服装 > 女装 > 半身裙",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 605,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003350,
+   "path": "服装 > 女装 > 休闲服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 630,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003351,
+   "path": "服装 > 女装 > 卫衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 601,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003352,
+   "path": "服装 > 女装 > 唐装",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 597,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003353,
+   "path": "服装 > 女装 > 旗袍",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 596,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003354,
+   "path": "服装 > 女装 > 其他民族服装",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 596,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003357,
+   "path": "服装 > 女装 > 背心/吊带",
+   "has_color": true,
+   "color_values": 57,
+   "has_size": true,
+   "size_values": 645,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003358,
+   "path": "服装 > 女装 > 其他外套",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 596,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003360,
+   "path": "服装 > 女装 > 风衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 593,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003362,
+   "path": "服装 > 女装 > 皮衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 596,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003363,
+   "path": "服装 > 女装 > 马甲",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 600,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003364,
+   "path": "服装 > 女装 > 防晒服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 636,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003365,
+   "path": "服装 > 女装 > 派克服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 596,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003366,
+   "path": "服装 > 女装 > 蕾丝衫/雪纺衫",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 598,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003368,
+   "path": "服装 > 女装 > 抓绒衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 598,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003374,
+   "path": "服装 > 女装 > 孕妇防辐射服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 765,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003391,
+   "path": "服装 > 男装 > 夹克",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 607,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003392,
+   "path": "服装 > 男装 > 棉衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 611,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003393,
+   "path": "服装 > 男装 > 羽绒服",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 608,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003394,
+   "path": "服装 > 男装 > 马甲",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 607,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003395,
+   "path": "服装 > 男装 > 衬衫",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 677,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003396,
+   "path": "服装 > 男装 > T恤/Polo衫",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 602,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003397,
+   "path": "服装 > 男装 > 短裤",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 600,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003398,
+   "path": "服装 > 男装 > 牛仔裤",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 608,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003399,
+   "path": "服装 > 男装 > 休闲裤",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 602,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003401,
+   "path": "服装 > 男装 > 其他裤子",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 610,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003402,
+   "path": "服装 > 男装 > 时尚套装",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 602,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003405,
+   "path": "服装 > 男装 > 其他套装",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 599,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003406,
+   "path": "服装 > 男装 > 西裤",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 599,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003407,
+   "path": "服装 > 男装 > 西装外套",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 603,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003408,
+   "path": "服装 > 男装 > 西装套装",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 599,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003410,
+   "path": "服装 > 男装 > 卫衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 604,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003411,
+   "path": "服装 > 男装 > 打底衫",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 590,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003412,
+   "path": "服装 > 男装 > 民族服装",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 599,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003415,
+   "path": "服装 > 男装 > 背心/吊带",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 1037,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003416,
+   "path": "服装 > 男装 > 其他外套",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 599,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003418,
+   "path": "服装 > 男装 > 风衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 635,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003420,
+   "path": "服装 > 男装 > 皮衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 603,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003421,
+   "path": "服装 > 男装 > 防晒服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003422,
+   "path": "服装 > 男装 > 派克服",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 590,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003423,
+   "path": "服装 > 男装 > 抓绒衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 640,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003434,
+   "path": "服装 > 服装配饰 > 手套",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003435,
+   "path": "服装 > 服装配饰 > 腰带/皮带/腰链",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003436,
+   "path": "服装 > 服装配饰 > 围巾",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003437,
+   "path": "服装 > 服装配饰 > 面罩",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003438,
+   "path": "服装 > 服装配饰 > 防晒口罩",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003440,
+   "path": "服装 > 服装配饰 > 防晒袖套/冰袖",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003441,
+   "path": "服装 > 服装配饰 > 配饰套装",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003442,
+   "path": "服装 > 服装配饰 > 钥匙扣",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003443,
+   "path": "服装 > 服装配饰 > 其他服饰配件",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003444,
+   "path": "服装 > 儿童配饰 > 发饰",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003445,
+   "path": "服装 > 儿童配饰 > 太阳镜",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003446,
+   "path": "服装 > 儿童配饰 > 项链",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003447,
+   "path": "服装 > 儿童配饰 > 儿童装饰手表",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003448,
+   "path": "服装 > 儿童配饰 > 手镯",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003449,
+   "path": "服装 > 儿童配饰 > 手链",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003450,
+   "path": "服装 > 儿童配饰 > 背带",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 76,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000003451,
+   "path": "服装 > 儿童配饰 > 耳饰",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003452,
+   "path": "服装 > 儿童配饰 > 假发",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003453,
+   "path": "服装 > 儿童配饰 > 戒指",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003454,
+   "path": "服装 > 儿童配饰 > 项坠/吊坠",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003456,
+   "path": "服装 > 儿童配饰 > 领带",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003457,
+   "path": "服装 > 儿童配饰 > 领结",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003458,
+   "path": "服装 > 儿童配饰 > 假领",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003459,
+   "path": "服装 > 儿童配饰 > 脚链",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000003461,
+   "path": "服装 > 服装配饰 > 帽子",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000007958,
+   "path": "服装 > 童装 > 运动套装",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000007960,
+   "path": "服装 > 男装 > 大衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 635,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000007994,
+   "path": "服装 > 男装 > 羊绒衫",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 599,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008015,
+   "path": "服装 > 女装 > 羊绒衫",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 596,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008133,
+   "path": "服装 > 男装 > 针织衫/毛衣/羊毛衫",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 635,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008141,
+   "path": "服装 > 童装 > 大衣",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008160,
+   "path": "服装 > 女装 > 孕妇装",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 796,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008166,
+   "path": "服装 > 童装 > 针织衫/毛衣/羊毛衫",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008180,
+   "path": "服装 > 男装 > 皮裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 599,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008224,
+   "path": "服装 > 特殊服装 > 定制服装",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 647,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008296,
+   "path": "服装 > 女装 > 针织衫/毛衣/羊毛衫",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 659,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008348,
+   "path": "服装 > 女装 > 其他裤子",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 641,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008386,
+   "path": "服装 > 男装 > 羽绒裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 638,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008402,
+   "path": "服装 > 男装 > 棉裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 602,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008418,
+   "path": "服装 > 女装 > 休闲裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 608,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008446,
+   "path": "服装 > 女装 > 牛仔裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008486,
+   "path": "服装 > 女装 > 其他套装",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000008487,
+   "path": "服装 > 童装 > 羊绒衫",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000008501,
+   "path": "服装 > 女装 > 大衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 597,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009584,
+   "path": "服装 > 内衣裤袜 > 保暖内衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 671,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009585,
+   "path": "服装 > 内衣裤袜 > 儿童内衣裤",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009586,
+   "path": "服装 > 内衣裤袜 > 儿童抹胸/文胸",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009587,
+   "path": "服装 > 内衣裤袜 > 儿童肚兜/肚围/护脐带",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009588,
+   "path": "服装 > 内衣裤袜 > 内衣配件",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009591,
+   "path": "服装 > 内衣裤袜 > 孕妇内裤",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000009592,
+   "path": "服装 > 内衣裤袜 > 孕妇防辐射内裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 599,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009593,
+   "path": "服装 > 内衣裤袜 > 居家服/睡衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 801,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009609,
+   "path": "服装 > 女装 > 人造皮草",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 596,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009611,
+   "path": "服装 > 女装 > 鲨鱼裤/打底裤",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 596,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009612,
+   "path": "服装 > 服装配饰 > 丝巾/披肩/头巾",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000009613,
+   "path": "服装 > 服装配饰 > 袖套",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000009615,
+   "path": "服装 > 男装 > 人造皮草",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 599,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009616,
+   "path": "服装 > 男装 > 天然皮草",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 590,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000009617,
+   "path": "服装 > 童装 > 亲子装",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 82,
+   "disable_add": true,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010265,
+   "path": "服装 > 内衣裤袜 > 袜子 > 一次性袜子",
+   "has_color": true,
+   "color_values": 59,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000010267,
+   "path": "服装 > 内衣裤袜 > 袜子 > 中筒袜",
+   "has_color": true,
+   "color_values": 60,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000010268,
+   "path": "服装 > 内衣裤袜 > 袜子 > 儿童袜子",
+   "has_color": true,
+   "color_values": 60,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000010269,
+   "path": "服装 > 内衣裤袜 > 袜子 > 半掌袜",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 446,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010270,
+   "path": "服装 > 内衣裤袜 > 袜子 > 短袜",
+   "has_color": true,
+   "color_values": 60,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000010271,
+   "path": "服装 > 内衣裤袜 > 袜子 > 船袜",
+   "has_color": true,
+   "color_values": 59,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000010272,
+   "path": "服装 > 内衣裤袜 > 袜子 > 袜套",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000010273,
+   "path": "服装 > 内衣裤袜 > 袜子 > 运动袜",
+   "has_color": true,
+   "color_values": 59,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000010275,
+   "path": "服装 > 内衣裤袜 > 袜子 > 长筒袜",
+   "has_color": true,
+   "color_values": 59,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000010581,
+   "path": "服装 > 女装 > 时尚套装",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 600,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010731,
+   "path": "服装 > 女装 > 天然皮草 > 进口麝鼠毛",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000010732,
+   "path": "服装 > 女装 > 天然皮草 > 其他天然皮草",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000010923,
+   "path": "服装 > 运动户外服装 > 运动夹克/外套",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010924,
+   "path": "服装 > 运动户外服装 > 运动裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 651,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010925,
+   "path": "服装 > 运动户外服装 > 运动裙",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 800,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010926,
+   "path": "服装 > 运动户外服装 > 运动T恤/Polo衫",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 634,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010927,
+   "path": "服装 > 运动户外服装 > 运动内衣",
+   "has_color": true,
+   "color_values": 57,
+   "has_size": true,
+   "size_values": 645,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010928,
+   "path": "服装 > 运动户外服装 > 运动套装",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 638,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010929,
+   "path": "服装 > 运动户外服装 > 运动卫衣/套头衫",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 636,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010930,
+   "path": "服装 > 运动户外服装 > 冲锋裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 637,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010931,
+   "path": "服装 > 运动户外服装 > 冲锋衣",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 634,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010932,
+   "path": "服装 > 运动户外服装 > 瑜伽服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 636,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010933,
+   "path": "服装 > 运动户外服装 > 瑜伽裤",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010934,
+   "path": "服装 > 运动户外服装 > 滑雪服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 636,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010935,
+   "path": "服装 > 运动户外服装 > 运动球服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 636,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010936,
+   "path": "服装 > 运动户外服装 > 舞蹈服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010937,
+   "path": "服装 > 运动户外服装 > 田径运动服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010938,
+   "path": "服装 > 运动户外服装 > 骑士服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010939,
+   "path": "服装 > 运动户外服装 > 太极服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010940,
+   "path": "服装 > 运动户外服装 > 赛车服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010941,
+   "path": "服装 > 运动户外服装 > 其他专业运动服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 632,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010942,
+   "path": "服装 > 运动户外服装 > 定制运动服",
+   "has_color": true,
+   "color_values": 55,
+   "has_size": true,
+   "size_values": 634,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010943,
+   "path": "服装 > 运动户外服装 > 防寒衣/防磨衣",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 590,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010944,
+   "path": "服装 > 内衣裤袜 > 带胸垫打底衣",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 590,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000010967,
+   "path": "服装 > 运动户外服装 > 骑行服",
+   "has_color": true,
+   "color_values": 54,
+   "has_size": true,
+   "size_values": 637,
+   "disable_add": false,
+   "suspect_stale": false
+  },
+  {
+   "category_id": 1000011008,
+   "path": "服装 > 童装 > 时尚套装",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000011013,
+   "path": "服装 > 童装 > 居家服/睡衣",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  },
+  {
+   "category_id": 1000011014,
+   "path": "服装 > 童装 > 儿童保暖内衣",
+   "has_color": false,
+   "color_values": 0,
+   "has_size": true,
+   "size_values": 0,
+   "disable_add": false,
+   "suspect_stale": true
+  }
+ ],
+ "summary": {
+  "total": 180,
+  "no_color": 42,
+  "suspect_stale": 42,
+  "empty_size": 42,
+  "disable_add": 14
+ }
+}

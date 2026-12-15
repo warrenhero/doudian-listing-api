@@ -1,0 +1,73 @@
+{
+  "title": "[AG-托管] 商品确认通知",
+  "steps": [
+    {
+      "id": "step_trigger",
+      "type": "SetRecordTrigger",
+      "title": "资料状态变为待确认",
+      "next": "step_notify",
+      "data": {
+        "table_name": "{{table:products}}",
+        "field_watch_info": [
+          {
+            "field_name": "资料状态",
+            "operator": "is",
+            "value": [
+              {
+                "value_type": "text",
+                "value": "待确认"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "step_notify",
+      "type": "LarkMessageAction",
+      "title": "通知执行运营",
+      "next": null,
+      "data": {
+        "receiver": [
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:products.执行运营}}"
+          }
+        ],
+        "send_to_everyone": false,
+        "title": [
+          {
+            "value_type": "text",
+            "value": "商品资料待确认"
+          }
+        ],
+        "content": [
+          {
+            "value_type": "text",
+            "value": "商品「"
+          },
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:products.商品名称}}"
+          },
+          {
+            "value_type": "text",
+            "value": "」资料已整理完，10 秒后自动开始建草稿，不需要你操作。想核对就点下面按钮：看「状态」列，缺失和待确认的字段在那里，直接改「值」，改完自动记为已填。"
+          }
+        ],
+        "btn_list": [
+          {
+            "text": "查看并确认字段",
+            "btn_action": "openLink",
+            "link": [
+              {
+                "value_type": "text",
+                "value": "{{view_url:fields.商品确认视图}}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

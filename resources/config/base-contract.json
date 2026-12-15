@@ -1,0 +1,30 @@
+{
+  "contract_version": "1",
+  "tables": {
+    "deployment": "部署信息",
+    "products": "商品资料",
+    "sku_images": "SKU图片明细",
+    "assets": "素材原件",
+    "runs": "草稿实验流水",
+    "observations": "现场字段观察",
+    "gaps": "规则缺口补料",
+    "candidates": "规则候选",
+    "field_dictionary": "平台字段字典",
+    "option_dictionary": "平台选项字典",
+    "rules": "字段填写规则",
+    "batches": "批次表",
+    "fields": "款字段表"
+  },
+  "products_fields": ["款式键", "商品名称", "标题", "类目", "批次", "收集完成", "已确认", "缺项数", "待确认数", "资料状态", "草稿状态", "草稿ID", "主图来源"],
+  "field_row_fields": ["款", "字段键", "字段名", "值", "来源", "置信度", "必填", "状态", "证据"],
+  "states": {
+    "资料状态": ["资料收集中", "待确认", "已确认"],
+    "草稿状态": ["未开始", "填充中", "草稿已保存", "阻塞", "未知"]
+  },
+  "sources": ["人工", "ERP", "水洗标OCR", "看图", "默认值"],
+  "field_status": ["已填", "缺失", "待确认"],
+  "managed_prefix": "[AG-托管]",
+  "notes": {
+    "origin_mapping": "B 读取款字段行时，来源 ERP/水洗标OCR/人工/默认值 映射为 origin=customer；来源 看图 映射为 origin=customer_confirmed（理由：运营已勾选'已确认'，等同客户针对本款确认）。状态不是'已填'的行不进入 facts。"
+  }
+}

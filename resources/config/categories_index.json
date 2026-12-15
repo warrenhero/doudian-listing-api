@@ -1,0 +1,3822 @@
+[
+ {
+  "category_id": 1000003452,
+  "path": "服装 > 儿童配饰 > 假发",
+  "property_count": 6,
+  "required_properties": [
+   "品牌",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003452.json"
+ },
+ {
+  "category_id": 1000003458,
+  "path": "服装 > 儿童配饰 > 假领",
+  "property_count": 6,
+  "required_properties": [
+   "品牌",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003458.json"
+ },
+ {
+  "category_id": 1000003447,
+  "path": "服装 > 儿童配饰 > 儿童装饰手表",
+  "property_count": 11,
+  "required_properties": [
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003447.json"
+ },
+ {
+  "category_id": 1000003444,
+  "path": "服装 > 儿童配饰 > 发饰",
+  "property_count": 9,
+  "required_properties": [
+   "品牌",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003444.json"
+ },
+ {
+  "category_id": 1000003445,
+  "path": "服装 > 儿童配饰 > 太阳镜",
+  "property_count": 7,
+  "required_properties": [
+   "品牌",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003445.json"
+ },
+ {
+  "category_id": 1000003453,
+  "path": "服装 > 儿童配饰 > 戒指",
+  "property_count": 8,
+  "required_properties": [
+   "品牌",
+   "材质",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "赠品资质",
+   "老字号认证证书"
+  ],
+  "file": "categories/1000003453.json"
+ },
+ {
+  "category_id": 1000003449,
+  "path": "服装 > 儿童配饰 > 手链",
+  "property_count": 7,
+  "required_properties": [
+   "品牌",
+   "适用性别",
+   "材质",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小",
+   "长度"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003449.json"
+ },
+ {
+  "category_id": 1000003448,
+  "path": "服装 > 儿童配饰 > 手镯",
+  "property_count": 10,
+  "required_properties": [
+   "品牌",
+   "材质"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "赠品资质",
+   "质检报告",
+   "老字号认证证书",
+   "包装标签图"
+  ],
+  "file": "categories/1000003448.json"
+ },
+ {
+  "category_id": 1000003451,
+  "path": "服装 > 儿童配饰 > 耳饰",
+  "property_count": 7,
+  "required_properties": [
+   "品牌",
+   "材质",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "赠品资质",
+   "老字号认证证书"
+  ],
+  "file": "categories/1000003451.json"
+ },
+ {
+  "category_id": 1000003450,
+  "path": "服装 > 儿童配饰 > 背带",
+  "property_count": 7,
+  "required_properties": [
+   "品牌",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003450.json"
+ },
+ {
+  "category_id": 1000003459,
+  "path": "服装 > 儿童配饰 > 脚链",
+  "property_count": 9,
+  "required_properties": [
+   "品牌",
+   "材质"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003459.json"
+ },
+ {
+  "category_id": 1000003454,
+  "path": "服装 > 儿童配饰 > 项坠/吊坠",
+  "property_count": 9,
+  "required_properties": [
+   "品牌",
+   "材质"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003454.json"
+ },
+ {
+  "category_id": 1000003446,
+  "path": "服装 > 儿童配饰 > 项链",
+  "property_count": 7,
+  "required_properties": [
+   "品牌",
+   "材质",
+   "适用年龄",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003446.json"
+ },
+ {
+  "category_id": 1000003456,
+  "path": "服装 > 儿童配饰 > 领带",
+  "property_count": 7,
+  "required_properties": [
+   "品牌",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003456.json"
+ },
+ {
+  "category_id": 1000003457,
+  "path": "服装 > 儿童配饰 > 领结",
+  "property_count": 7,
+  "required_properties": [
+   "品牌",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003457.json"
+ },
+ {
+  "category_id": 1000009584,
+  "path": "服装 > 内衣裤袜 > 保暖内衣",
+  "property_count": 37,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "是否加绒",
+   "尺码大小",
+   "怀孕周数"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "入境货物检验检疫证明",
+   "包装标签图"
+  ],
+  "file": "categories/1000009584.json"
+ },
+ {
+  "category_id": 1000009585,
+  "path": "服装 > 内衣裤袜 > 儿童内衣裤",
+  "property_count": 26,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别",
+   "安全等级"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000009585.json"
+ },
+ {
+  "category_id": 1000009586,
+  "path": "服装 > 内衣裤袜 > 儿童抹胸/文胸",
+  "property_count": 13,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000009586.json"
+ },
+ {
+  "category_id": 1000009587,
+  "path": "服装 > 内衣裤袜 > 儿童肚兜/肚围/护脐带",
+  "property_count": 9,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000009587.json"
+ },
+ {
+  "category_id": 1000009588,
+  "path": "服装 > 内衣裤袜 > 内衣配件",
+  "property_count": 14,
+  "required_properties": [
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000009588.json"
+ },
+ {
+  "category_id": 1000009591,
+  "path": "服装 > 内衣裤袜 > 孕妇内裤",
+  "property_count": 20,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小",
+   "尺码"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "入境货物检验检疫证明",
+   "包装标签图"
+  ],
+  "file": "categories/1000009591.json"
+ },
+ {
+  "category_id": 1000009592,
+  "path": "服装 > 内衣裤袜 > 孕妇防辐射内裤",
+  "property_count": 5,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "产地",
+   "适用季节"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小",
+   "怀孕周数"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "入境货物检验检疫证明",
+   "包装标签图"
+  ],
+  "file": "categories/1000009592.json"
+ },
+ {
+  "category_id": 1000009593,
+  "path": "服装 > 内衣裤袜 > 居家服/睡衣",
+  "property_count": 33,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000009593.json"
+ },
+ {
+  "category_id": 1000010944,
+  "path": "服装 > 内衣裤袜 > 带胸垫打底衣",
+  "property_count": 8,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告"
+  ],
+  "file": "categories/1000010944.json"
+ },
+ {
+  "category_id": 1000010265,
+  "path": "服装 > 内衣裤袜 > 袜子 > 一次性袜子",
+  "property_count": 17,
+  "required_properties": [
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小",
+   "码数",
+   "筒高长度"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000010265.json"
+ },
+ {
+  "category_id": 1000010267,
+  "path": "服装 > 内衣裤袜 > 袜子 > 中筒袜",
+  "property_count": 14,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别",
+   "筒高"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "码数",
+   "尺码大小",
+   "筒高长度",
+   "规格"
+  ],
+  "qualification": [
+   "赠品资质",
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "包装标签图"
+  ],
+  "file": "categories/1000010267.json"
+ },
+ {
+  "category_id": 1000010268,
+  "path": "服装 > 内衣裤袜 > 袜子 > 儿童袜子",
+  "property_count": 12,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "码数",
+   "尺码大小",
+   "筒高长度",
+   "规格"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000010268.json"
+ },
+ {
+  "category_id": 1000010269,
+  "path": "服装 > 内衣裤袜 > 袜子 > 半掌袜",
+  "property_count": 3,
+  "required_properties": [
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告"
+  ],
+  "file": "categories/1000010269.json"
+ },
+ {
+  "category_id": 1000010270,
+  "path": "服装 > 内衣裤袜 > 袜子 > 短袜",
+  "property_count": 15,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "筒高",
+   "适用人群",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "码数",
+   "尺码大小",
+   "筒高长度",
+   "规格"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010270.json"
+ },
+ {
+  "category_id": 1000010271,
+  "path": "服装 > 内衣裤袜 > 袜子 > 船袜",
+  "property_count": 4,
+  "required_properties": [
+   "材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "码数",
+   "尺码大小",
+   "筒高长度",
+   "规格"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000010271.json"
+ },
+ {
+  "category_id": 1000010272,
+  "path": "服装 > 内衣裤袜 > 袜子 > 袜套",
+  "property_count": 13,
+  "required_properties": [
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告"
+  ],
+  "file": "categories/1000010272.json"
+ },
+ {
+  "category_id": 1000010273,
+  "path": "服装 > 内衣裤袜 > 袜子 > 运动袜",
+  "property_count": 20,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小",
+   "码数",
+   "筒高长度"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010273.json"
+ },
+ {
+  "category_id": 1000010275,
+  "path": "服装 > 内衣裤袜 > 袜子 > 长筒袜",
+  "property_count": 12,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别",
+   "筒高"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "码数",
+   "尺码大小",
+   "筒高长度"
+  ],
+  "qualification": [
+   "报关单",
+   "赠品资质",
+   "质检报告",
+   "老字号认证证书",
+   "包装标签图"
+  ],
+  "file": "categories/1000010275.json"
+ },
+ {
+  "category_id": 1000003338,
+  "path": "服装 > 女装 > T恤/Polo衫",
+  "property_count": 30,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003338.json"
+ },
+ {
+  "category_id": 1000009609,
+  "path": "服装 > 女装 > 人造皮草",
+  "property_count": 33,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "衣长",
+   "是否皮毛一体",
+   "皮草类型"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000009609.json"
+ },
+ {
+  "category_id": 1000003350,
+  "path": "服装 > 女装 > 休闲服",
+  "property_count": 14,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [],
+  "file": "categories/1000003350.json"
+ },
+ {
+  "category_id": 1000008418,
+  "path": "服装 > 女装 > 休闲裤",
+  "property_count": 35,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "腰型"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000008418.json"
+ },
+ {
+  "category_id": 1000003358,
+  "path": "服装 > 女装 > 其他外套",
+  "property_count": 35,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "服装版型",
+   "风格",
+   "是否含填充物"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单"
+  ],
+  "file": "categories/1000003358.json"
+ },
+ {
+  "category_id": 1000008486,
+  "path": "服装 > 女装 > 其他套装",
+  "property_count": 15,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "里料材质"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000008486.json"
+ },
+ {
+  "category_id": 1000003354,
+  "path": "服装 > 女装 > 其他民族服装",
+  "property_count": 25,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003354.json"
+ },
+ {
+  "category_id": 1000008348,
+  "path": "服装 > 女装 > 其他裤子",
+  "property_count": 28,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "里料材质"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000008348.json"
+ },
+ {
+  "category_id": 1000003347,
+  "path": "服装 > 女装 > 半身裙",
+  "property_count": 25,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000003347.json"
+ },
+ {
+  "category_id": 1000003351,
+  "path": "服装 > 女装 > 卫衣",
+  "property_count": 33,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告",
+   "老字号认证证书",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000003351.json"
+ },
+ {
+  "category_id": 1000003352,
+  "path": "服装 > 女装 > 唐装",
+  "property_count": 22,
+  "required_properties": [
+   "品牌",
+   "面料材质"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003352.json"
+ },
+ {
+  "category_id": 1000008501,
+  "path": "服装 > 女装 > 大衣",
+  "property_count": 40,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "人物肖像授权资质",
+   "合同/协议",
+   "专利证书",
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "委托进口协议",
+   "包装标签图"
+  ],
+  "file": "categories/1000008501.json"
+ },
+ {
+  "category_id": 1000010732,
+  "path": "服装 > 女装 > 天然皮草 > 其他天然皮草",
+  "property_count": 21,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "衣长"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单"
+  ],
+  "file": "categories/1000010732.json"
+ },
+ {
+  "category_id": 1000010731,
+  "path": "服装 > 女装 > 天然皮草 > 进口麝鼠毛",
+  "property_count": 23,
+  "required_properties": [
+   "品牌",
+   "面料材质"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [],
+  "file": "categories/1000010731.json"
+ },
+ {
+  "category_id": 1000003331,
+  "path": "服装 > 女装 > 夹克",
+  "property_count": 17,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003331.json"
+ },
+ {
+  "category_id": 1000008160,
+  "path": "服装 > 女装 > 孕妇装",
+  "property_count": 49,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小",
+   "码数",
+   "怀孕周数"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "入境货物检验检疫证明",
+   "包装标签图"
+  ],
+  "file": "categories/1000008160.json"
+ },
+ {
+  "category_id": 1000003374,
+  "path": "服装 > 女装 > 孕妇防辐射服",
+  "property_count": 8,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小",
+   "怀孕周数"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "入境货物检验检疫证明",
+   "包装标签图"
+  ],
+  "file": "categories/1000003374.json"
+ },
+ {
+  "category_id": 1000003368,
+  "path": "服装 > 女装 > 抓绒衣",
+  "property_count": 20,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003368.json"
+ },
+ {
+  "category_id": 1000003353,
+  "path": "服装 > 女装 > 旗袍",
+  "property_count": 30,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "裙长"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003353.json"
+ },
+ {
+  "category_id": 1000010581,
+  "path": "服装 > 女装 > 时尚套装",
+  "property_count": 24,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000010581.json"
+ },
+ {
+  "category_id": 1000003332,
+  "path": "服装 > 女装 > 棉衣",
+  "property_count": 41,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "填充物种类"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003332.json"
+ },
+ {
+  "category_id": 1000003365,
+  "path": "服装 > 女装 > 派克服",
+  "property_count": 30,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "厚度",
+   "服装版型",
+   "适用人群"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "赠品资质",
+   "质检报告",
+   "老字号认证证书"
+  ],
+  "file": "categories/1000003365.json"
+ },
+ {
+  "category_id": 1000008446,
+  "path": "服装 > 女装 > 牛仔裤",
+  "property_count": 26,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "弹力"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000008446.json"
+ },
+ {
+  "category_id": 1000003362,
+  "path": "服装 > 女装 > 皮衣",
+  "property_count": 35,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "服装版型"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003362.json"
+ },
+ {
+  "category_id": 1000003339,
+  "path": "服装 > 女装 > 短裤",
+  "property_count": 26,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000003339.json"
+ },
+ {
+  "category_id": 1000008015,
+  "path": "服装 > 女装 > 羊绒衫",
+  "property_count": 17,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "厚度"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000008015.json"
+ },
+ {
+  "category_id": 1000003333,
+  "path": "服装 > 女装 > 羽绒服",
+  "property_count": 43,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "填充物种类",
+   "里料材质",
+   "充绒量",
+   "绒子含量"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003333.json"
+ },
+ {
+  "category_id": 1000003357,
+  "path": "服装 > 女装 > 背心/吊带",
+  "property_count": 28,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "胸垫配备"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小",
+   "怀孕周数"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000003357.json"
+ },
+ {
+  "category_id": 1000003366,
+  "path": "服装 > 女装 > 蕾丝衫/雪纺衫",
+  "property_count": 26,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003366.json"
+ },
+ {
+  "category_id": 1000003337,
+  "path": "服装 > 女装 > 衬衫",
+  "property_count": 30,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003337.json"
+ },
+ {
+  "category_id": 1000003335,
+  "path": "服装 > 女装 > 西装外套",
+  "property_count": 18,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单"
+  ],
+  "file": "categories/1000003335.json"
+ },
+ {
+  "category_id": 1000003336,
+  "path": "服装 > 女装 > 西装套装",
+  "property_count": 19,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003336.json"
+ },
+ {
+  "category_id": 1000003334,
+  "path": "服装 > 女装 > 西裤",
+  "property_count": 17,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "厚度",
+   "腰型",
+   "裤型"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003334.json"
+ },
+ {
+  "category_id": 1000003346,
+  "path": "服装 > 女装 > 连衣裙",
+  "property_count": 31,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单"
+  ],
+  "file": "categories/1000003346.json"
+ },
+ {
+  "category_id": 1000008296,
+  "path": "服装 > 女装 > 针织衫/毛衣/羊毛衫",
+  "property_count": 34,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000008296.json"
+ },
+ {
+  "category_id": 1000003364,
+  "path": "服装 > 女装 > 防晒服",
+  "property_count": 16,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "紫外线防护系数"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003364.json"
+ },
+ {
+  "category_id": 1000003360,
+  "path": "服装 > 女装 > 风衣",
+  "property_count": 26,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003360.json"
+ },
+ {
+  "category_id": 1000003363,
+  "path": "服装 > 女装 > 马甲",
+  "property_count": 35,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "填充物种类"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003363.json"
+ },
+ {
+  "category_id": 1000009611,
+  "path": "服装 > 女装 > 鲨鱼裤/打底裤",
+  "property_count": 18,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000009611.json"
+ },
+ {
+  "category_id": 1000009612,
+  "path": "服装 > 服装配饰 > 丝巾/披肩/头巾",
+  "property_count": 26,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小",
+   "尺码"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "包装标签图"
+  ],
+  "file": "categories/1000009612.json"
+ },
+ {
+  "category_id": 1000003443,
+  "path": "服装 > 服装配饰 > 其他服饰配件",
+  "property_count": 33,
+  "required_properties": [
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "尺码大小",
+   "头盔尺码"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003443.json"
+ },
+ {
+  "category_id": 1000003436,
+  "path": "服装 > 服装配饰 > 围巾",
+  "property_count": 21,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别",
+   "面料成分含量"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003436.json"
+ },
+ {
+  "category_id": 1000003461,
+  "path": "服装 > 服装配饰 > 帽子",
+  "property_count": 43,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "成分含量",
+   "功能"
+  ],
+  "spec_dimensions": [
+   "尺码大小",
+   "尺码"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000003461.json"
+ },
+ {
+  "category_id": 1000003434,
+  "path": "服装 > 服装配饰 > 手套",
+  "property_count": 29,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000003434.json"
+ },
+ {
+  "category_id": 1000003435,
+  "path": "服装 > 服装配饰 > 腰带/皮带/腰链",
+  "property_count": 21,
+  "required_properties": [
+   "品牌",
+   "适用性别",
+   "材质",
+   "产地"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003435.json"
+ },
+ {
+  "category_id": 1000009613,
+  "path": "服装 > 服装配饰 > 袖套",
+  "property_count": 11,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "是否防水",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000009613.json"
+ },
+ {
+  "category_id": 1000003441,
+  "path": "服装 > 服装配饰 > 配饰套装",
+  "property_count": 10,
+  "required_properties": [
+   "品牌",
+   "面料材质"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003441.json"
+ },
+ {
+  "category_id": 1000003442,
+  "path": "服装 > 服装配饰 > 钥匙扣",
+  "property_count": 22,
+  "required_properties": [
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "包装标签图"
+  ],
+  "file": "categories/1000003442.json"
+ },
+ {
+  "category_id": 1000003438,
+  "path": "服装 > 服装配饰 > 防晒口罩",
+  "property_count": 14,
+  "required_properties": [
+   "材质",
+   "品牌",
+   "紫外线防护系数"
+  ],
+  "spec_dimensions": [
+   "尺码大小",
+   "尺码"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "包装标签图"
+  ],
+  "file": "categories/1000003438.json"
+ },
+ {
+  "category_id": 1000003440,
+  "path": "服装 > 服装配饰 > 防晒袖套/冰袖",
+  "property_count": 10,
+  "required_properties": [
+   "品牌",
+   "面料材质",
+   "紫外线防护系数"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003440.json"
+ },
+ {
+  "category_id": 1000003437,
+  "path": "服装 > 服装配饰 > 面罩",
+  "property_count": 11,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用人群",
+   "产地"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003437.json"
+ },
+ {
+  "category_id": 1000003328,
+  "path": "服装 > 特殊服装 > 二次元服装",
+  "property_count": 32,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小",
+   "码数",
+   "筒高长度"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003328.json"
+ },
+ {
+  "category_id": 1000003330,
+  "path": "服装 > 特殊服装 > 其他特殊服装",
+  "property_count": 23,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003330.json"
+ },
+ {
+  "category_id": 1000003327,
+  "path": "服装 > 特殊服装 > 婚纱/礼服",
+  "property_count": 21,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小",
+   "怀孕周数"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "入境货物检验检疫证明",
+   "包装标签图"
+  ],
+  "file": "categories/1000003327.json"
+ },
+ {
+  "category_id": 1000008224,
+  "path": "服装 > 特殊服装 > 定制服装",
+  "property_count": 13,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000008224.json"
+ },
+ {
+  "category_id": 1000003329,
+  "path": "服装 > 特殊服装 > 行业制服",
+  "property_count": 15,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用季节"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003329.json"
+ },
+ {
+  "category_id": 1000003396,
+  "path": "服装 > 男装 > T恤/Polo衫",
+  "property_count": 28,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003396.json"
+ },
+ {
+  "category_id": 1000009615,
+  "path": "服装 > 男装 > 人造皮草",
+  "property_count": 19,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "是否皮毛一体"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000009615.json"
+ },
+ {
+  "category_id": 1000003399,
+  "path": "服装 > 男装 > 休闲裤",
+  "property_count": 32,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "腰型"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003399.json"
+ },
+ {
+  "category_id": 1000003416,
+  "path": "服装 > 男装 > 其他外套",
+  "property_count": 33,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单"
+  ],
+  "file": "categories/1000003416.json"
+ },
+ {
+  "category_id": 1000003405,
+  "path": "服装 > 男装 > 其他套装",
+  "property_count": 26,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "里料材质"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003405.json"
+ },
+ {
+  "category_id": 1000003401,
+  "path": "服装 > 男装 > 其他裤子",
+  "property_count": 24,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "包装标签图"
+  ],
+  "file": "categories/1000003401.json"
+ },
+ {
+  "category_id": 1000003410,
+  "path": "服装 > 男装 > 卫衣",
+  "property_count": 35,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003410.json"
+ },
+ {
+  "category_id": 1000007960,
+  "path": "服装 > 男装 > 大衣",
+  "property_count": 25,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用季节"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000007960.json"
+ },
+ {
+  "category_id": 1000009616,
+  "path": "服装 > 男装 > 天然皮草",
+  "property_count": 23,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "颜色",
+   "衣长"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "人物肖像授权资质",
+   "合同/协议",
+   "专利证书",
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "委托进口协议"
+  ],
+  "file": "categories/1000009616.json"
+ },
+ {
+  "category_id": 1000003391,
+  "path": "服装 > 男装 > 夹克",
+  "property_count": 36,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "是否含填充物"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003391.json"
+ },
+ {
+  "category_id": 1000003411,
+  "path": "服装 > 男装 > 打底衫",
+  "property_count": 4,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "人物肖像授权资质",
+   "合同/协议",
+   "专利证书",
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "委托进口协议"
+  ],
+  "file": "categories/1000003411.json"
+ },
+ {
+  "category_id": 1000003423,
+  "path": "服装 > 男装 > 抓绒衣",
+  "property_count": 21,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "包装标签图"
+  ],
+  "file": "categories/1000003423.json"
+ },
+ {
+  "category_id": 1000003402,
+  "path": "服装 > 男装 > 时尚套装",
+  "property_count": 13,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003402.json"
+ },
+ {
+  "category_id": 1000003392,
+  "path": "服装 > 男装 > 棉衣",
+  "property_count": 40,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "功能",
+   "填充物种类"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003392.json"
+ },
+ {
+  "category_id": 1000008402,
+  "path": "服装 > 男装 > 棉裤",
+  "property_count": 13,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "填充物种类"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000008402.json"
+ },
+ {
+  "category_id": 1000003412,
+  "path": "服装 > 男装 > 民族服装",
+  "property_count": 22,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003412.json"
+ },
+ {
+  "category_id": 1000003422,
+  "path": "服装 > 男装 > 派克服",
+  "property_count": 7,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "人物肖像授权资质",
+   "合同/协议",
+   "专利证书",
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "委托进口协议"
+  ],
+  "file": "categories/1000003422.json"
+ },
+ {
+  "category_id": 1000003398,
+  "path": "服装 > 男装 > 牛仔裤",
+  "property_count": 19,
+  "required_properties": [
+   "品牌",
+   "面料材质"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小",
+   "款式"
+  ],
+  "qualification": [
+   "赠品资质",
+   "报关单",
+   "质检报告",
+   "老字号认证证书"
+  ],
+  "file": "categories/1000003398.json"
+ },
+ {
+  "category_id": 1000003420,
+  "path": "服装 > 男装 > 皮衣",
+  "property_count": 27,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "服装版型",
+   "厚度"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003420.json"
+ },
+ {
+  "category_id": 1000008180,
+  "path": "服装 > 男装 > 皮裤",
+  "property_count": 13,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000008180.json"
+ },
+ {
+  "category_id": 1000003397,
+  "path": "服装 > 男装 > 短裤",
+  "property_count": 25,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003397.json"
+ },
+ {
+  "category_id": 1000007994,
+  "path": "服装 > 男装 > 羊绒衫",
+  "property_count": 12,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000007994.json"
+ },
+ {
+  "category_id": 1000003393,
+  "path": "服装 > 男装 > 羽绒服",
+  "property_count": 44,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "填充物种类",
+   "绒子含量",
+   "充绒量"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003393.json"
+ },
+ {
+  "category_id": 1000008386,
+  "path": "服装 > 男装 > 羽绒裤",
+  "property_count": 24,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "填充物种类",
+   "充绒量",
+   "绒子含量"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000008386.json"
+ },
+ {
+  "category_id": 1000003415,
+  "path": "服装 > 男装 > 背心/吊带",
+  "property_count": 30,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003415.json"
+ },
+ {
+  "category_id": 1000003395,
+  "path": "服装 > 男装 > 衬衫",
+  "property_count": 29,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "包装标签图"
+  ],
+  "file": "categories/1000003395.json"
+ },
+ {
+  "category_id": 1000003407,
+  "path": "服装 > 男装 > 西装外套",
+  "property_count": 21,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003407.json"
+ },
+ {
+  "category_id": 1000003408,
+  "path": "服装 > 男装 > 西装套装",
+  "property_count": 25,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "开衩方式"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003408.json"
+ },
+ {
+  "category_id": 1000003406,
+  "path": "服装 > 男装 > 西裤",
+  "property_count": 21,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "裤长",
+   "适用人群"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003406.json"
+ },
+ {
+  "category_id": 1000008133,
+  "path": "服装 > 男装 > 针织衫/毛衣/羊毛衫",
+  "property_count": 33,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000008133.json"
+ },
+ {
+  "category_id": 1000003421,
+  "path": "服装 > 男装 > 防晒服",
+  "property_count": 17,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "紫外线防护系数"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003421.json"
+ },
+ {
+  "category_id": 1000003418,
+  "path": "服装 > 男装 > 风衣",
+  "property_count": 24,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003418.json"
+ },
+ {
+  "category_id": 1000003394,
+  "path": "服装 > 男装 > 马甲",
+  "property_count": 26,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "填充物种类"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003394.json"
+ },
+ {
+  "category_id": 1000003301,
+  "path": "服装 > 童装 > T恤/Polo衫",
+  "property_count": 26,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003301.json"
+ },
+ {
+  "category_id": 1000009617,
+  "path": "服装 > 童装 > 亲子装",
+  "property_count": 16,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用人群",
+   "适用年龄",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000009617.json"
+ },
+ {
+  "category_id": 1000003304,
+  "path": "服装 > 童装 > 休闲裤",
+  "property_count": 29,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003304.json"
+ },
+ {
+  "category_id": 1000011014,
+  "path": "服装 > 童装 > 儿童保暖内衣",
+  "property_count": 9,
+  "required_properties": [
+   "品牌",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [],
+  "file": "categories/1000011014.json"
+ },
+ {
+  "category_id": 1000003314,
+  "path": "服装 > 童装 > 其他外套",
+  "property_count": 21,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003314.json"
+ },
+ {
+  "category_id": 1000003326,
+  "path": "服装 > 童装 > 其他童装",
+  "property_count": 27,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003326.json"
+ },
+ {
+  "category_id": 1000003306,
+  "path": "服装 > 童装 > 其他裤子",
+  "property_count": 32,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003306.json"
+ },
+ {
+  "category_id": 1000003316,
+  "path": "服装 > 童装 > 冲锋衣",
+  "property_count": 17,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "防水透气指数",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003316.json"
+ },
+ {
+  "category_id": 1000003308,
+  "path": "服装 > 童装 > 半身裙",
+  "property_count": 14,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "款式",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003308.json"
+ },
+ {
+  "category_id": 1000003309,
+  "path": "服装 > 童装 > 卫衣",
+  "property_count": 24,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003309.json"
+ },
+ {
+  "category_id": 1000003322,
+  "path": "服装 > 童装 > 反穿衣/罩衣",
+  "property_count": 11,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "是否防水",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003322.json"
+ },
+ {
+  "category_id": 1000008141,
+  "path": "服装 > 童装 > 大衣",
+  "property_count": 25,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000008141.json"
+ },
+ {
+  "category_id": 1000003292,
+  "path": "服装 > 童装 > 夹克",
+  "property_count": 23,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003292.json"
+ },
+ {
+  "category_id": 1000003324,
+  "path": "服装 > 童装 > 婴儿连身衣/爬服/哈衣",
+  "property_count": 21,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003324.json"
+ },
+ {
+  "category_id": 1000011013,
+  "path": "服装 > 童装 > 居家服/睡衣",
+  "property_count": 9,
+  "required_properties": [
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [],
+  "file": "categories/1000011013.json"
+ },
+ {
+  "category_id": 1000003319,
+  "path": "服装 > 童装 > 抓绒衣",
+  "property_count": 24,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003319.json"
+ },
+ {
+  "category_id": 1000003293,
+  "path": "服装 > 童装 > 披风/斗篷",
+  "property_count": 16,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003293.json"
+ },
+ {
+  "category_id": 1000011008,
+  "path": "服装 > 童装 > 时尚套装",
+  "property_count": 9,
+  "required_properties": [
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [],
+  "file": "categories/1000011008.json"
+ },
+ {
+  "category_id": 1000003294,
+  "path": "服装 > 童装 > 棉衣",
+  "property_count": 39,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别",
+   "填充物种类"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003294.json"
+ },
+ {
+  "category_id": 1000003310,
+  "path": "服装 > 童装 > 民族服装",
+  "property_count": 15,
+  "required_properties": [
+   "品牌",
+   "面料材质",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003310.json"
+ },
+ {
+  "category_id": 1000003303,
+  "path": "服装 > 童装 > 牛仔裤",
+  "property_count": 14,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003303.json"
+ },
+ {
+  "category_id": 1000003312,
+  "path": "服装 > 童装 > 羊毛衫",
+  "property_count": 5,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告"
+  ],
+  "file": "categories/1000003312.json"
+ },
+ {
+  "category_id": 1000008487,
+  "path": "服装 > 童装 > 羊绒衫",
+  "property_count": 6,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告"
+  ],
+  "file": "categories/1000008487.json"
+ },
+ {
+  "category_id": 1000003295,
+  "path": "服装 > 童装 > 羽绒服",
+  "property_count": 42,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "绒子含量",
+   "适用性别",
+   "充绒量",
+   "生产企业名称",
+   "填充物种类",
+   "里料材质"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003295.json"
+ },
+ {
+  "category_id": 1000003313,
+  "path": "服装 > 童装 > 背心/吊带",
+  "property_count": 23,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003313.json"
+ },
+ {
+  "category_id": 1000003300,
+  "path": "服装 > 童装 > 衬衫",
+  "property_count": 24,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003300.json"
+ },
+ {
+  "category_id": 1000003298,
+  "path": "服装 > 童装 > 西装外套",
+  "property_count": 17,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003298.json"
+ },
+ {
+  "category_id": 1000003320,
+  "path": "服装 > 童装 > 软壳衣",
+  "property_count": 23,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "防水透气指数",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003320.json"
+ },
+ {
+  "category_id": 1000007958,
+  "path": "服装 > 童装 > 运动套装",
+  "property_count": 17,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000007958.json"
+ },
+ {
+  "category_id": 1000003305,
+  "path": "服装 > 童装 > 运动裤",
+  "property_count": 14,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "款式",
+   "适用性别",
+   "适用年龄"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003305.json"
+ },
+ {
+  "category_id": 1000003323,
+  "path": "服装 > 童装 > 连体衣",
+  "property_count": 18,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用年龄",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003323.json"
+ },
+ {
+  "category_id": 1000003307,
+  "path": "服装 > 童装 > 连衣裙",
+  "property_count": 16,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用季节"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003307.json"
+ },
+ {
+  "category_id": 1000008166,
+  "path": "服装 > 童装 > 针织衫/毛衣/羊毛衫",
+  "property_count": 29,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000008166.json"
+ },
+ {
+  "category_id": 1000003318,
+  "path": "服装 > 童装 > 防晒服",
+  "property_count": 21,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "紫外线防护系数"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003318.json"
+ },
+ {
+  "category_id": 1000003315,
+  "path": "服装 > 童装 > 风衣",
+  "property_count": 25,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000003315.json"
+ },
+ {
+  "category_id": 1000003299,
+  "path": "服装 > 童装 > 马甲",
+  "property_count": 28,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用性别"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000003299.json"
+ },
+ {
+  "category_id": 1000010941,
+  "path": "服装 > 运动户外服装 > 其他专业运动服",
+  "property_count": 14,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010941.json"
+ },
+ {
+  "category_id": 1000010931,
+  "path": "服装 > 运动户外服装 > 冲锋衣",
+  "property_count": 29,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告",
+   "报关单",
+   "老字号认证证书",
+   "包装标签图"
+  ],
+  "file": "categories/1000010931.json"
+ },
+ {
+  "category_id": 1000010930,
+  "path": "服装 > 运动户外服装 > 冲锋裤",
+  "property_count": 19,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010930.json"
+ },
+ {
+  "category_id": 1000010939,
+  "path": "服装 > 运动户外服装 > 太极服",
+  "property_count": 5,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用人群"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010939.json"
+ },
+ {
+  "category_id": 1000010942,
+  "path": "服装 > 运动户外服装 > 定制运动服",
+  "property_count": 16,
+  "required_properties": [
+   "品牌",
+   "服装版型",
+   "面料材质"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "质检报告"
+  ],
+  "file": "categories/1000010942.json"
+ },
+ {
+  "category_id": 1000010934,
+  "path": "服装 > 运动户外服装 > 滑雪服",
+  "property_count": 17,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "填充物种类"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010934.json"
+ },
+ {
+  "category_id": 1000010932,
+  "path": "服装 > 运动户外服装 > 瑜伽服",
+  "property_count": 27,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010932.json"
+ },
+ {
+  "category_id": 1000010933,
+  "path": "服装 > 运动户外服装 > 瑜伽裤",
+  "property_count": 14,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000010933.json"
+ },
+ {
+  "category_id": 1000010937,
+  "path": "服装 > 运动户外服装 > 田径运动服",
+  "property_count": 5,
+  "required_properties": [
+   "品牌",
+   "适用人群"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010937.json"
+ },
+ {
+  "category_id": 1000010936,
+  "path": "服装 > 运动户外服装 > 舞蹈服",
+  "property_count": 24,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010936.json"
+ },
+ {
+  "category_id": 1000010940,
+  "path": "服装 > 运动户外服装 > 赛车服",
+  "property_count": 10,
+  "required_properties": [
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010940.json"
+ },
+ {
+  "category_id": 1000010926,
+  "path": "服装 > 运动户外服装 > 运动T恤/Polo衫",
+  "property_count": 24,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000010926.json"
+ },
+ {
+  "category_id": 1000010927,
+  "path": "服装 > 运动户外服装 > 运动内衣",
+  "property_count": 37,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010927.json"
+ },
+ {
+  "category_id": 1000010929,
+  "path": "服装 > 运动户外服装 > 运动卫衣/套头衫",
+  "property_count": 23,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "衣门襟",
+   "服装版型"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000010929.json"
+ },
+ {
+  "category_id": 1000010923,
+  "path": "服装 > 运动户外服装 > 运动夹克/外套",
+  "property_count": 27,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "老字号认证证书",
+   "质检报告",
+   "报关单",
+   "包装标签图"
+  ],
+  "file": "categories/1000010923.json"
+ },
+ {
+  "category_id": 1000010928,
+  "path": "服装 > 运动户外服装 > 运动套装",
+  "property_count": 35,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010928.json"
+ },
+ {
+  "category_id": 1000010935,
+  "path": "服装 > 运动户外服装 > 运动球服",
+  "property_count": 38,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010935.json"
+ },
+ {
+  "category_id": 1000010925,
+  "path": "服装 > 运动户外服装 > 运动裙",
+  "property_count": 26,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000010925.json"
+ },
+ {
+  "category_id": 1000010924,
+  "path": "服装 > 运动户外服装 > 运动裤",
+  "property_count": 25,
+  "required_properties": [
+   "面料材质",
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质"
+  ],
+  "file": "categories/1000010924.json"
+ },
+ {
+  "category_id": 1000010943,
+  "path": "服装 > 运动户外服装 > 防寒衣/防磨衣",
+  "property_count": 8,
+  "required_properties": [
+   "品牌",
+   "运动户外项目",
+   "适用人群",
+   "产地"
+  ],
+  "spec_dimensions": [
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010943.json"
+ },
+ {
+  "category_id": 1000010938,
+  "path": "服装 > 运动户外服装 > 骑士服",
+  "property_count": 6,
+  "required_properties": [
+   "面料材质",
+   "品牌",
+   "适用人群",
+   "骑士服分类"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "报关单",
+   "质检报告",
+   "老字号认证证书",
+   "赠品资质",
+   "包装标签图"
+  ],
+  "file": "categories/1000010938.json"
+ },
+ {
+  "category_id": 1000010967,
+  "path": "服装 > 运动户外服装 > 骑行服",
+  "property_count": 19,
+  "required_properties": [
+   "品牌"
+  ],
+  "spec_dimensions": [
+   "颜色分类",
+   "尺码大小"
+  ],
+  "qualification": [
+   "赠品资质",
+   "报关单",
+   "质检报告",
+   "老字号认证证书"
+  ],
+  "file": "categories/1000010967.json"
+ }
+]

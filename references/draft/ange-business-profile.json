@@ -1,0 +1,31 @@
+{
+  "version": "ange-draft-20261125-v2",
+  "profile": "深圳安歌服饰",
+  "default_enabled": false,
+  "activation": "安歌部署首次明确采用并写入客户Base/部署绑定，其他客户不默认继承；后续客户Base已确认版本优先",
+  "source": "项目负责人本轮确认；会议00:19:20-20:09、00:35:56-36:26、00:44:44-46:20；客户提供表格/截图",
+  "draft_price": {"value": 99999, "unit": "CNY", "scope": "采用本策略的安歌未开价商品草稿全部实际SKU", "not_final_sale_price": true},
+  "merchant_code": {"source_header": "商品编码", "target_label": "商家编码", "exact_text": true, "write_in_draft": true, "expected_linkage": "库存由聚水潭现有配置关联；不调整ERP/库存系统，不伪称已同步", "not_barcode": true},
+  "custom_option": {"prefer_exact_existing": true, "when_missing": "现场正常界面允许新增时，按有来源的原描述新建并选入；新增结果独立回读再重新冻结", "no_brand_or_qualification_bypass": true, "ambiguous_existing_requires_question": true},
+  "size": {
+    "height_range_cm": [155, 175],
+    "weight_priority": ["本轮本款明确例外", "本款源表体重列", "客户Base已确认类目/店铺模板"],
+    "weight_template_jin": {"XS": [80,95], "S": [90,105], "M": [105,115], "L": [115,130]},
+    "template_note": "S90-105为会议确认与针织历史值，半裙源表S95-105按本款优先覆盖；XS/M/L来自本轮截图及历史样本，首次采用完整模板一并确认范围，不推广未见尺码",
+    "remark": "卡码往小拍",
+    "no_midpoint": true,
+    "real_measurements_required": ["腰围", "裙长", "衣长", "胸围", "肩宽", "袖长"]
+  },
+  "material_alias_candidates": {"涤纶": "聚酯纤维（涤纶）"},
+  "material_source_name_seed": {"default_enabled":false,"source_ref":"用户明确：从表格读到的材质名称/缩写直接照填，平台没有就正常新建","action":"唯一精确项优先，无项当前允许正常材质自建则按原名新增并回读，不要求解释缩写","no_chemical_alias_inference":true,"no_ui_permission_bypass":true},
+  "material_parts_seed": {"default_enabled":false,"part_mapping":{"1":"主面料","2":"里料"},"adoption":"客户Base明确适用本款/类目/店铺与源表结构后采用；不自动从一个回答扩大所有款","source_ref":"用户对材质编号明确确认：1是主面料2是里料","not_material_alias":true,"never_change_UP_to_PU":true},
+  "material_note": "先精确搜索羊毛/涤纶/各真实原名；候选别名必须核当前页面与来源，不能从羊毛推出绵羊毛/山羊毛",
+  "details_order": ["尺码图", "主图（多色款组合图+每个颜色的主图）", "提示图 每款", "细节图", "售后图（按款字段表「包邮」：包邮→有运费险；不包邮→无运费险）", "2.售前须知", "3.洗护方式", "养护图（材质命中 care-map：首页+材质图）"],
+  "size_assistant_scope": "本次抖店实际售卖SKU的尺码集合由小到大；仅售M则助手仅M，全款资料仍保留但不增加售卖SKU凑助手",
+  "image_generation_enabled": false,
+  "missing_style_images": "先不放，继续适用通用图并回写Base图片待补说明，不降级必需颜色规格图",
+  "after_sale_selection": "按款字段表「包邮」选图，从 _通用图/售后图/ 取：包邮→有运费险.jpg，不包邮→无运费险.jpg；包邮由运营在 A 段飞书表确认，B 段不查店铺运费险",
+  "white_bg": {"folder": "白底图", "count": 1, "pure_white": true, "no_trademark": true, "no_logo": true, "missing": "提示补料，默认不阻塞"},
+  "spec_image": {"location": "商品规格-批量上传规格图（颜色分类每个颜色）", "per_color": "该颜色对应的产品主图", "required_per_sold_color": true, "readback": "逐色核对，不以主图整体成功代替"},
+  "listing_setup": {"stock_deduct": "付款减库存", "stock_deduct_control": "订单库存计数", "publish_status": "下架", "publish_status_control": "商品状态", "never_publish": true, "note": "下架是草稿/表单状态，不等于发布；仍只保存草稿"}
+}

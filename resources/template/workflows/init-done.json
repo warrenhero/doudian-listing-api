@@ -1,0 +1,62 @@
+{
+  "title": "[AG-托管] 初始化完成通知",
+  "steps": [
+    {
+      "id": "step_trigger",
+      "type": "AddRecordTrigger",
+      "title": "部署信息新增记录",
+      "next": "step_notify",
+      "data": {
+        "table_name": "{{table:deployment}}",
+        "watched_field_name": "Base ID"
+      }
+    },
+    {
+      "id": "step_notify",
+      "type": "LarkMessageAction",
+      "title": "通知操作员",
+      "next": null,
+      "data": {
+        "receiver": [
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:deployment.操作员}}"
+          }
+        ],
+        "send_to_everyone": false,
+        "title": [
+          {
+            "value_type": "text",
+            "value": "Base 已创建"
+          }
+        ],
+        "content": [
+          {
+            "value_type": "text",
+            "value": "抖店上新资料的飞书多维表格已建好。Base ID："
+          },
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:deployment.Base ID}}"
+          },
+          {
+            "value_type": "text",
+            "value": "。之后运行技能时，把它填进提示词的「Base ID」（首次运行可忽略）；也可以随时在表格第一个标签页「部署信息」里查看。"
+          }
+        ],
+        "btn_list": [
+          {
+            "text": "打开部署信息（Base ID 在这里）",
+            "btn_action": "openLink",
+            "link": [
+              {
+                "value_type": "ref",
+                "value": "$.step_trigger.recordLink"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

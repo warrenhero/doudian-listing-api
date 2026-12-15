@@ -1,0 +1,81 @@
+{
+  "title": "[AG-托管] 待补录通知",
+  "steps": [
+    {
+      "id": "step_trigger",
+      "type": "SetRecordTrigger",
+      "title": "资料状态变为待补录",
+      "next": "step_notify",
+      "data": {
+        "table_name": "{{table:products}}",
+        "field_watch_info": [
+          {
+            "field_name": "资料状态",
+            "operator": "is",
+            "value": [
+              {
+                "value_type": "text",
+                "value": "待补录"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "step_notify",
+      "type": "LarkMessageAction",
+      "title": "通知执行运营",
+      "next": null,
+      "data": {
+        "receiver": [
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:products.执行运营}}"
+          }
+        ],
+        "send_to_everyone": false,
+        "title": [
+          {
+            "value_type": "text",
+            "value": "待补录提醒"
+          }
+        ],
+        "content": [
+          {
+            "value_type": "text",
+            "value": "商品「"
+          },
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:products.商品名称}}"
+          },
+          {
+            "value_type": "text",
+            "value": "」资料还缺 "
+          },
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:products.缺项数}}"
+          },
+          {
+            "value_type": "text",
+            "value": " 项，点下方按钮，只显示未填的字段，补全即可。"
+          }
+        ],
+        "btn_list": [
+          {
+            "text": "打开待补字段（只显示未填项）",
+            "btn_action": "openLink",
+            "link": [
+              {
+                "value_type": "text",
+                "value": "{{view_url:fields.补录视图}}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

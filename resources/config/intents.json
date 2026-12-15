@@ -1,0 +1,182 @@
+{
+  "卫衣": {
+    "品牌": {
+      "intent": "ANGE QUYANG",
+      "candidates": [
+        "ANGE QUYANG"
+      ],
+      "direct": true
+    },
+    "服装版型": {
+      "intent": "常规",
+      "candidates": [
+        "常规"
+      ]
+    },
+    "袖型": {
+      "intent": "常规",
+      "candidates": [
+        "常规"
+      ]
+    },
+    "风格": {
+      "intent": "休闲风",
+      "candidates": [
+        "休闲风"
+      ]
+    },
+    "厚度": {
+      "intent": "常规款",
+      "candidates": [
+        "常规款"
+      ],
+      "direct": true
+    },
+    "产地": {
+      "intent": "中国大陆",
+      "candidates": [
+        "中国大陆"
+      ]
+    },
+    "适用人群": {
+      "intent": "女",
+      "candidates": [
+        "女"
+      ]
+    },
+    "衣长": {
+      "intent": "常规款",
+      "candidates": [
+        "常规款"
+      ]
+    },
+    "适用年龄": {
+      "intent": "18岁以上",
+      "candidates": [
+        "18岁以上"
+      ],
+      "direct": true
+    },
+    "适用季节": {
+      "intent": "秋冬",
+      "candidates": [
+        "秋冬"
+      ],
+      "direct": true
+    }
+  },
+  "半身裙": {
+    "风格": {
+      "intent": "休闲风",
+      "candidates": [
+        "休闲风"
+      ]
+    },
+    "厚度": {
+      "intent": "常规款",
+      "candidates": [
+        "常规款"
+      ],
+      "direct": true
+    },
+    "产地": {
+      "intent": "中国大陆",
+      "candidates": [
+        "中国大陆"
+      ]
+    },
+    "品牌": {
+      "intent": "ANGE QUYANG",
+      "candidates": [
+        "ANGE QUYANG"
+      ],
+      "direct": true
+    },
+    "适用人群": {
+      "intent": "成人",
+      "candidates": [
+        "成人"
+      ]
+    },
+    "适用年龄": {
+      "intent": "18岁以上",
+      "candidates": [
+        "18岁以上"
+      ],
+      "direct": true
+    },
+    "适用季节": {
+      "intent": "秋冬",
+      "candidates": [
+        "秋冬"
+      ],
+      "direct": true
+    }
+  },
+  "针织衫": {
+    "品牌": {
+      "intent": "ANGE QUYANG",
+      "candidates": [
+        "ANGE QUYANG"
+      ],
+      "direct": true
+    },
+    "服装版型": {
+      "intent": "常规",
+      "candidates": [
+        "常规"
+      ]
+    },
+    "袖型": {
+      "intent": "常规",
+      "candidates": [
+        "常规"
+      ]
+    },
+    "风格": {
+      "intent": "休闲风",
+      "candidates": [
+        "休闲风"
+      ]
+    },
+    "厚度": {
+      "intent": "常规款",
+      "candidates": [
+        "常规款"
+      ],
+      "direct": true
+    },
+    "产地": {
+      "intent": "中国大陆",
+      "candidates": [
+        "中国大陆"
+      ]
+    },
+    "适用人群": {
+      "intent": "女",
+      "candidates": [
+        "女"
+      ]
+    },
+    "衣长": {
+      "intent": "常规款",
+      "candidates": [
+        "常规款"
+      ]
+    },
+    "适用年龄": {
+      "intent": "18岁以上",
+      "candidates": [
+        "18岁以上"
+      ],
+      "direct": true
+    },
+    "适用季节": {
+      "intent": "秋冬",
+      "candidates": [
+        "秋冬"
+      ],
+      "direct": true
+    }
+  }
+}

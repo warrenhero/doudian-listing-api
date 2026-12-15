@@ -1,0 +1,45 @@
+{
+  "title": "[AG-托管] 字段改值自动已填",
+  "steps": [
+    {
+      "id": "step_trigger",
+      "type": "SetRecordTrigger",
+      "title": "款字段的「值」被修改",
+      "next": "step_set",
+      "data": {
+        "table_name": "{{table:fields}}",
+        "field_watch_info": [
+          {
+            "field_name": "值"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step_set",
+      "type": "SetRecordAction",
+      "title": "状态改为已填",
+      "next": null,
+      "data": {
+        "table_name": "{{table:fields}}",
+        "max_set_record_num": 1,
+        "field_values": [
+          {
+            "field_name": "状态",
+            "value": [
+              {
+                "value_type": "option",
+                "value": {
+                  "name": "已填"
+                }
+              }
+            ]
+          }
+        ],
+        "ref_info": {
+          "step_id": "step_trigger"
+        }
+      }
+    }
+  ]
+}

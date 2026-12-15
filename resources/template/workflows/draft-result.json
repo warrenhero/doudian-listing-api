@@ -1,0 +1,101 @@
+{
+  "title": "[AG-托管] 草稿结果通知",
+  "steps": [
+    {
+      "id": "step_trigger",
+      "type": "SetRecordTrigger",
+      "title": "草稿状态变为草稿已保存或阻塞",
+      "next": "step_notify",
+      "data": {
+        "table_name": "{{table:products}}",
+        "field_watch_info": [
+          {
+            "field_name": "草稿状态",
+            "operator": "containsAny",
+            "value": [
+              {
+                "value_type": "option",
+                "value": {
+                  "name": "草稿已保存"
+                }
+              },
+              {
+                "value_type": "option",
+                "value": {
+                  "name": "阻塞"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "step_notify",
+      "type": "LarkMessageAction",
+      "title": "通知执行运营",
+      "next": null,
+      "data": {
+        "receiver": [
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:products.执行运营}}"
+          }
+        ],
+        "send_to_everyone": false,
+        "title": [
+          {
+            "value_type": "text",
+            "value": "草稿结果"
+          }
+        ],
+        "content": [
+          {
+            "value_type": "text",
+            "value": "商品「"
+          },
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:products.商品名称}}"
+          },
+          {
+            "value_type": "text",
+            "value": "」草稿状态："
+          },
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:products.草稿状态}}"
+          },
+          {
+            "value_type": "text",
+            "value": "；草稿ID："
+          },
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:products.草稿ID}}"
+          },
+          {
+            "value_type": "text",
+            "value": "；阻塞原因："
+          },
+          {
+            "value_type": "ref",
+            "value": "$.step_trigger.{{field:products.阻塞原因}}"
+          }
+        ],
+        "btn_list": [
+          {
+            "text": "打开商品记录",
+            "btn_action": "openLink",
+            "link": [
+              {
+                "value_type": "ref",
+                "value": "$.step_trigger.recordLink"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

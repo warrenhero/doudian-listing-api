@@ -1,0 +1,140 @@
+{
+ "category": "赛车服",
+ "rules_version": "auto-2",
+ "fields": [
+  {
+   "key": "品牌",
+   "label": "品牌",
+   "id": "1687",
+   "type": "select",
+   "required": true,
+   "allow_custom": false,
+   "klass": 2,
+   "options": [
+    "无品牌"
+   ]
+  },
+  {
+   "key": "型号",
+   "label": "型号",
+   "id": "1493",
+   "type": "text",
+   "required": false,
+   "allow_custom": false,
+   "klass": 0
+  },
+  {
+   "key": "款式",
+   "label": "款式",
+   "id": "2903",
+   "type": "select",
+   "required": false,
+   "allow_custom": true,
+   "klass": 3,
+   "options": [
+    "赛车服短袖",
+    "赛车服长袖",
+    "赛车短裤",
+    "赛车长裤",
+    "赛车服套装"
+   ]
+  },
+  {
+   "key": "热门车队",
+   "label": "热门车队",
+   "id": "2236",
+   "type": "select",
+   "required": false,
+   "allow_custom": false,
+   "klass": 0,
+   "options": [
+    "迈凯轮车队",
+    "法拉利车队",
+    "红牛车队",
+    "梅赛德斯GP",
+    "雷诺车队",
+    "印度力量车队",
+    "威廉姆斯车队",
+    "红牛二队",
+    "宝马索伯车队",
+    "西班牙竞技",
+    "莲花车队",
+    "丰田车队",
+    "奥迪",
+    "无车队",
+    "黛德安车队",
+    "魔鬼竞赛车队",
+    "宝马车队"
+   ]
+  },
+  {
+   "key": "货号",
+   "label": "货号",
+   "id": "3171",
+   "type": "text",
+   "required": false,
+   "allow_custom": false,
+   "klass": 1
+  },
+  {
+   "key": "适用人群",
+   "label": "适用人群",
+   "id": "2199",
+   "type": "select",
+   "required": false,
+   "allow_custom": true,
+   "klass": 2,
+   "options": [
+    "男",
+    "女",
+    "青少年",
+    "儿童",
+    "通用"
+   ]
+  },
+  {
+   "key": "组合件数",
+   "label": "组合件数",
+   "id": "4495",
+   "type": "select",
+   "required": false,
+   "allow_custom": true,
+   "klass": 3,
+   "options": [
+    "单件",
+    "两件"
+   ]
+  },
+  {
+   "key": "是否自带护具",
+   "label": "是否自带护具",
+   "id": "6567",
+   "type": "select",
+   "required": false,
+   "allow_custom": false,
+   "klass": 0,
+   "options": [
+    "是",
+    "否"
+   ]
+  },
+  {
+   "key": "尺寸",
+   "label": "尺寸",
+   "id": "989",
+   "type": "text",
+   "required": false,
+   "allow_custom": false,
+   "klass": 0
+  },
+  {
+   "key": "里料材质成分含量",
+   "label": "里料材质成分含量",
+   "id": "2549",
+   "type": "text",
+   "required": false,
+   "allow_custom": false,
+   "klass": 1
+  }
+ ]
+}

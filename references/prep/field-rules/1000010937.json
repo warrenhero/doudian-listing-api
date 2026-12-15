@@ -1,0 +1,70 @@
+{
+ "category": "田径运动服",
+ "rules_version": "auto-2",
+ "fields": [
+  {
+   "key": "品牌",
+   "label": "品牌",
+   "id": "1687",
+   "type": "select",
+   "required": true,
+   "allow_custom": false,
+   "klass": 2,
+   "options": [
+    "无品牌"
+   ]
+  },
+  {
+   "key": "上下装分类",
+   "label": "上下装分类",
+   "id": "2514",
+   "type": "select",
+   "required": false,
+   "allow_custom": false,
+   "klass": 0,
+   "options": [
+    "田径运动上衣",
+    "田径运动裤",
+    "田径运动服套装"
+   ]
+  },
+  {
+   "key": "适用人群",
+   "label": "适用人群",
+   "id": "2199",
+   "type": "select",
+   "required": true,
+   "allow_custom": true,
+   "klass": 2,
+   "options": [
+    "男",
+    "女",
+    "青少年",
+    "儿童",
+    "通用"
+   ]
+  },
+  {
+   "key": "货号",
+   "label": "货号",
+   "id": "3171",
+   "type": "text",
+   "required": false,
+   "allow_custom": false,
+   "klass": 1
+  },
+  {
+   "key": "组合件数",
+   "label": "组合件数",
+   "id": "4495",
+   "type": "select",
+   "required": false,
+   "allow_custom": true,
+   "klass": 3,
+   "options": [
+    "单件",
+    "两件"
+   ]
+  }
+ ]
+}

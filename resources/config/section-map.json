@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"match": ["面料", "SHELL"], "index": 1},
+    {"match": ["里料", "衬里", "LINING", "罗纹", "RIB", "毛毛布"], "index": 2}
+  ]
+}

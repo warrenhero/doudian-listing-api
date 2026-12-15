@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "recipient": "抖店草稿实验项目团队（胡旺）",
+  "purpose": "整理客户实验发现的字段映射、规则缺口和回读结果，用于后续人工核实及技术回归",
+  "share_url": "https://bytedance.larkoffice.com/share/base/shrcn76mSdU6TfOcx1yFXQmQpKb",
+  "consent_version": "rules-examples-1",
+  "consent_scope": "rules_and_examples",
+  "access": "持链接者登录提交，不开放接收表的查看编辑权限",
+  "default_enabled": false,
+  "excluded": ["原始Excel", "原商品图片", "售价与库存值", "订单资金", "密码验证码", "Cookie或访问令牌", "手机号邮箱身份证"],
+  "no_customer_base_binding": true,
+  "external_customer_submission_verified": false
+}
