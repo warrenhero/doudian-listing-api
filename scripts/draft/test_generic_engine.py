@@ -1,5 +1,5 @@
 import unittest,copy
-from declarative_rules import seal,resolve,RuleError
+from declarative_rules import seal,resolve,RuleError,validate
 from base_gateway import merge_plan,BaseError,normalize_rules
 from control_engine import Engine,ControlError
 
@@ -14,6 +14,37 @@ class Rules(unittest.TestCase):
  def test_hash_change(self):
   r=rule();r['value']='changed';self.assertTrue(resolve([r],{'category':'cat'},{})['gaps'])
  def test_unknown_condition(self):self.assertTrue(resolve([rule(conditions=[{'field':'m','op':'eq','value':'wool'}])],{'category':'cat'},{})['gaps'])
+ def test_unknown_higher_priority_rule_blocks_lower_matching_rule(self):
+  high=rule(id='high',priority=5,conditions=[{'field':'m','op':'eq','value':'wool'}])
+  low=rule(id='low',priority=1,value='fallback')
+  res=resolve([low,high],{'category':'cat'},{})
+  self.assertNotIn('x',res['facts'])
+  self.assertTrue(any(g.get('key')=='x' and g.get('kind')=='fact_missing' for g in res['gaps']))
+ def test_unknown_same_priority_rule_blocks_lower_matching_rule(self):
+  unknown=rule(id='unknown',priority=1,conditions=[{'field':'m','op':'eq','value':'wool'}])
+  low=rule(id='low',priority=0,value='fallback')
+  res=resolve([low,unknown],{'category':'cat'},{})
+  self.assertNotIn('x',res['facts'])
+  self.assertTrue(any(g.get('key')=='x' and g.get('kind')=='fact_missing' for g in res['gaps']))
+ def test_unknown_lower_priority_does_not_block_confirmed_higher_rule(self):
+  high=rule(id='high',priority=5,value='high')
+  unknown=rule(id='unknown',priority=1,conditions=[{'field':'m','op':'eq','value':'wool'}])
+  res=resolve([unknown,high],{'category':'cat'},{})
+  self.assertEqual(res['facts']['x']['value'],'high')
+  self.assertTrue(any(g.get('key')=='x' and g.get('kind')=='fact_missing' for g in res['gaps']))
+ def test_confirmed_higher_rule_false_allows_lower_rule(self):
+  high=rule(id='high',priority=5,value='high',conditions=[{'field':'m','op':'eq','value':'wool'}])
+  low=rule(id='low',priority=1,value='low')
+  res=resolve([high,low],{'category':'cat'},{'m':{'value':'cotton'}})
+  self.assertEqual(res['facts']['x']['value'],'low')
+ def test_non_dict_rule_and_condition_raise_rule_error(self):
+  for bad in ([],'x',None,{'op':'default'}):
+   with self.assertRaises(RuleError):validate(bad)
+  with self.assertRaises(RuleError):resolve([[]],{'category':'cat'},{})
+  with self.assertRaises(RuleError):validate(rule(conditions=['not-dict']))
+  with self.assertRaises(RuleError):validate(rule(conditions={'field':'m','op':'eq'}))
+  with self.assertRaises(RuleError):resolve([rule(conditions=['not-dict'])],{'category':'cat'},{})
+  with self.assertRaises(RuleError):validate(rule(op='template',parts=['not-dict']))
  def test_unknown_op(self):
   with self.assertRaises(RuleError):resolve([rule(op='python')],{}, {})
  def test_map(self):self.assertEqual(resolve([rule(op='map',source_field='src',mapping={'常规':'常规款'})],{'category':'cat'},{'src':{'value':'常规','source_ref':'A1'}})['facts']['x']['value'],'常规款')
@@ -55,6 +86,11 @@ class Controls(unittest.TestCase):
   self.assertEqual(len(self.e.fill(f,['70','120'],'A1',inputs=pairs)['steps']),2)
   with self.assertRaises(ControlError):self.e.fill(f,['120','70'],'A1',inputs=pairs)
   with self.assertRaises(ControlError):self.e.fill(f,['70','120'],'A1',inputs=pairs[:1])
+ def test_range_rejects_invalid_endpoints(self):
+  f=dict(self.field,type='range');pairs=[{'ref':'a','value':''},{'ref':'b','value':''}]
+  bads=[('70-120'),(None,120),('abc',120),(True,120),(float('nan'),120),(70,float('inf')),('NaN',120),(70,70),(None,None),([70,120],)]
+  for bad in bads:
+   with self.assertRaises(ControlError,msg=repr(bad)):self.e.fill(f,list(bad) if isinstance(bad,tuple) else bad,'A1',inputs=pairs)
  def test_duplicate_option(self):
   with self.assertRaises(ControlError):self.e.choose(self.field,'a',[{'title':'a','ref':'n1'},{'title':'a','ref':'n2'}],True)
  def test_incomplete_menu(self):
@@ -95,6 +131,24 @@ class Controls(unittest.TestCase):
  def test_material_steps(self):
   p=self.e.material_percent([{'name':'wool','inputs':[{'ref':'p1'}]},{'name':'cotton','inputs':[{'ref':'p2'}]}],[{'name':'wool','percent':40},{'name':'cotton','percent':60}],'A1')
   self.assertEqual([s['args']['text'] for s in p['steps']],['40','60'])
+ def test_material_sum_accepts_decimal_precision(self):
+  names=['a','b','c'];rows=[{'name':n,'inputs':[{'ref':'p'+str(i)}]} for i,n in enumerate(names)]
+  for percents in ([33.3,33.3,33.4],[0.1,0.2,99.7],[0.1,32.3,67.6]):
+   parts=[{'name':n,'percent':p} for n,p in zip(names,percents)]
+   p=self.e.material_percent(rows,parts,'A1')
+   self.assertEqual([s['args']['text'] for s in p['steps']],[str(x) for x in percents])
+  rows2=[{'name':'a','inputs':[{'ref':'p1'}]},{'name':'b','inputs':[{'ref':'p2'}]}]
+  p=self.e.material_percent(rows2,[{'name':'a','percent':0},{'name':'b','percent':100}],'A1')
+  self.assertEqual([s['args']['text'] for s in p['steps']],['0','100'])
+ def test_material_rejects_invalid_percent(self):
+  rows=[{'name':'wool','inputs':[{'ref':'p1'}]},{'name':'cotton','inputs':[{'ref':'p2'}]}]
+  bads=[None,'abc',True,False,'NaN',float('nan'),'Infinity',float('inf'),-1,101]
+  for bad in bads:
+   with self.assertRaises(ControlError,msg=repr(bad)):
+    self.e.material_percent(rows,[{'name':'wool','percent':bad},{'name':'cotton','percent':100}],'A1')
+  with self.assertRaises(ControlError):self.e.material_percent(rows,[{'name':'wool'}],'A1')
+  with self.assertRaises(ControlError):
+   self.e.material_percent(rows,[{'name':'wool','percent':100.5},{'name':'cotton','percent':-0.5}],'A1')
  def test_plan_only_playwright_tools(self):
   from control_engine import STEP_TOOLS
   plans=[self._fill(),self.e.choose(self.field,'a',[{'title':'a','ref':'n1','visible':True,'id':'x'}],True),self.e.open_enum(self.field)]

@@ -11,11 +11,12 @@ from pathlib import Path
 
 import openpyxl
 
+from core import live_catalog
 from tests.base.fake_lark import FakeLark
+from tests.fake_doudian import FakeDoudian
 
 ROOT = Path(__file__).resolve().parents[4]
 CLI_DIR = ROOT / "scripts" / "prep" / "cli"
-SAMPLE = ROOT.parents[2] / "docs" / "客户资料" / "20261130" / "test" / "wt26101392"
 WASHLABEL = ROOT / "resources" / "examples" / "washlabel-sample.json"
 SAMPLE_FABRIC = "面料:44.6%棉 55.4%低弹丝\n罗纹:65%棉30%涤纶5%氨纶"
 FIELDS = "款字段表"
@@ -102,6 +103,11 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.fake = FakeLark()
+        self.doudian = FakeDoudian()
+        self.live = live_catalog.LiveCatalog(cli=self.doudian, cache_dir=Path(self.tmp) / "cache")
+        patcher = mock.patch.object(live_catalog, "get_catalog", return_value=self.live)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
@@ -351,7 +357,7 @@ class VisionTest(Base):
         import cli.apply_defaults as ad
         _, rid, _ = self.ingest()
         self.vision(rid, [{"key": "裙型", "value": "包臀裙", "confidence": 0.6, "evidence": "材质图可见"}])
-        intents = {"半身裙": {"裙型": {"intent": "A字裙", "candidates": ["A字裙"]}}}
+        intents = {"服装 > 女装 > 半身裙": {"裙型": {"intent": "A字裙", "candidates": ["A字裙"]}}}
         with mock.patch.object(ad, "load_intents", return_value=intents):
             _, d, _ = cli("apply_defaults", ["--base-token", TOKEN, "--product", rid], self.fake)
         self.assertIn("裙型", d["skipped"])
@@ -478,7 +484,8 @@ class VisionTest(Base):
         code, out, _ = self.vision(rid, category={"cid": 1000003351, "confidence": 0.9, "evidence": "帽衫"})
         self.assertEqual(code, 0)
         self.assertEqual(out["category"]["value"], "1000003351")
-        self.assertEqual(out["category"]["rules_file"], "references/prep/field-rules/1000003351.json")
+        self.assertTrue(Path(out["category"]["rules_file"]).is_file())
+        self.assertEqual(Path(out["category"]["rules_file"]).name, "1000003351.json")
         cat = self.field("类目")
         self.assertEqual((cat["值"], cat["来源"], cat["状态"]), ("1000003351", ["看图"], ["待确认"]))
 
@@ -577,17 +584,18 @@ class CategoryIdempotentTest(Base):
 
     def test_rules_file_printed_by_ingest_and_vision(self):
         _, rid, out = self.ingest()  # 半身裙，唯一候选
-        self.assertEqual(out["category"]["rules_file"], "references/prep/field-rules/1000003347.json")
-        self.assertTrue((ROOT / out["category"]["rules_file"]).is_file())
+        self.assertTrue(Path(out["category"]["rules_file"]).is_file())
+        self.assertEqual(Path(out["category"]["rules_file"]).name, "1000003347.json")
         _, rid2, out2 = self.ingest(style="wt2", category="外套")
         self.assertIsNone(out2["category"]["rules_file"])
         code, o, _ = self.cat_vision(rid2, self.CAT)
-        self.assertEqual(o["category"]["rules_file"], "references/prep/field-rules/1000003351.json")
+        self.assertTrue(Path(o["category"]["rules_file"]).is_file())
+        self.assertEqual(Path(o["category"]["rules_file"]).name, "1000003351.json")
 
     def test_category_without_rules_file_has_none(self):
         _, rid, out = self.ingest(style="wt3", category="外套")
-        # 服装 180 个叶子都有规则；模拟清单外类目没有规则文件时的兜底
-        with mock.patch("cli._common._rules_path", return_value=None):
+        # 模拟平台没有规则时的兜底
+        with mock.patch.object(self.live, "rules_file", return_value=None):
             code, o, _ = self.cat_vision(rid, {"cid": 1000008501, "confidence": 0.95})
         self.assertEqual(o["category"]["value"], "1000008501")
         self.assertIsNone(o["category"]["rules_file"])
@@ -608,8 +616,8 @@ class StallTest(Base):
 
     def test_category_without_rules_file_mark_collected_proceeds(self):
         _, rid, _ = self.ingest(category="外套")
-        # 模拟清单外类目没有规则文件：选定类目后仍能标记收集完成，不阻塞
-        with mock.patch("cli._common._rules_path", return_value=None):
+        # 模拟平台没有规则：选定类目后仍能标记收集完成，不阻塞
+        with mock.patch.object(self.live, "rules_file", return_value=None):
             cli("apply_vision", ["--base-token", TOKEN, "--product", rid, "--category-vision",
                                  write_json(self.tmp, "c.json", {"cid": 1000008501, "confidence": 0.95})], self.fake)
             st = self.status()
@@ -711,6 +719,20 @@ class DefaultsTitleMediaTest(Base):
         self.assertEqual(out["title"], "曲阳 ANGE SUNNY 【低弹丝火柴人 刺绣卫衣】")
         self.assertEqual(self.fake.rows("商品资料")[0]["标题"], out["title"])
 
+    def test_plan_media_atomic_failure_keeps_existing_plan(self):
+        folder, rid, _ = self.ingest()
+        out_path = Path(folder) / "02_图片处理" / "01_识别" / "media-plan.json"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text("old-plan", encoding="utf-8")
+        with mock.patch("cli._common.os.replace", side_effect=OSError("disk full")):
+            code, out, err = cli("plan_media", ["--base-token", TOKEN, "--product", rid,
+                                                "--folder", folder], self.fake)
+        self.assertEqual(code, 1)
+        self.assertIsNone(out)
+        self.assertIn("disk full", err)
+        self.assertEqual(out_path.read_text(encoding="utf-8"), "old-plan")
+        self.assertEqual([p.name for p in out_path.parent.iterdir()], ["media-plan.json"])
+
     def test_plan_media_writes_local_file(self):
         folder, rid, _ = self.ingest()
         code, out, _ = cli("plan_media", ["--base-token", TOKEN, "--product", rid, "--folder", folder], self.fake)
@@ -721,6 +743,57 @@ class DefaultsTitleMediaTest(Base):
         self.assertIn("模特尺码图", out["plan"]["skipped"])
         self.assertNotIn("售后保障", out["plan"]["skipped"])
         self.assertIn("模特尺码图", self.fake.rows("商品资料")[0]["图片待补说明"])
+
+    def _write_shared_fixture(self, root):
+        for rel, data in (("提示图/提示图 每款.jpg", b"tip"),
+                          ("详情图/售前须知.jpg", b"pre"),
+                          ("详情图/洗护方式.jpg", b"wash")):
+            p = root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+
+    def test_plan_media_care_prefers_common_then_shared(self):
+        import cli.plan_media as pm
+        folder, rid, _ = self.ingest(fabric="面料:100%羊毛")
+        shared_root = Path(self.tmp) / "shared"
+        self._write_shared_fixture(shared_root)
+        care_shared = shared_root / "养护图"
+        care_shared.mkdir(parents=True)
+        (care_shared / "羊毛养护图.jpg").write_bytes(b"shared-wool")
+        common_care = Path(folder).resolve().parent / "_通用图" / "养护图"
+        common_care.mkdir(parents=True)
+        (common_care / "1 养护图 首页.jpg").write_bytes(b"common-cover")
+        (common_care / "羊毛养护图.jpg").write_bytes(b"common-wool")
+        with mock.patch.object(pm, "SHARED", shared_root):
+            code, out, err = cli("plan_media", ["--base-token", TOKEN, "--product", rid,
+                                                "--folder", folder], self.fake)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(out["plan"]["care"], [
+            {"src": "shared", "path": str(common_care / "1 养护图 首页.jpg")},
+            {"src": "shared", "path": str(common_care / "羊毛养护图.jpg")},
+        ])
+        self.assertFalse(any(s.startswith("养护图") for s in out["plan"]["skipped"]))
+
+    def test_plan_media_care_falls_back_to_shared_and_reports_missing_item(self):
+        import cli.plan_media as pm
+        folder, rid, _ = self.ingest(fabric="面料:100%羊毛")
+        shared_root = Path(self.tmp) / "shared"
+        self._write_shared_fixture(shared_root)
+        care_shared = shared_root / "养护图"
+        care_shared.mkdir(parents=True)
+        (care_shared / "羊毛养护图.jpg").write_bytes(b"shared-wool")
+        common_care = Path(folder).resolve().parent / "_通用图" / "养护图"
+        common_care.mkdir(parents=True)
+        with mock.patch.object(pm, "SHARED", shared_root):
+            code, out, err = cli("plan_media", ["--base-token", TOKEN, "--product", rid,
+                                                "--folder", folder], self.fake)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(out["plan"]["care"], [
+            {"src": "shared", "path": str(care_shared / "羊毛养护图.jpg")},
+        ])
+        self.assertIn("养护图:1 养护图 首页.jpg", out["plan"]["skipped"])
+        note = self.fake.rows("商品资料")[0]["图片待补说明"]
+        self.assertIn("养护图:1 养护图 首页.jpg", note)
 
     def test_mark_collected_then_wait_confirm(self):
         _, rid, _ = self.ingest()
@@ -784,6 +857,76 @@ class BindingTest(unittest.TestCase):
         code, out, err = cli("bootstrap", [], fake)
         self.assertEqual(code, 0, err)
         self.assertEqual(self.bound()["base_token"], "bas_new")
+
+    def test_read_binding_missing_returns_empty(self):
+        from cli._common import read_binding
+        self.assertFalse(os.path.exists(self.binding))
+        self.assertEqual(read_binding(), {})
+
+    def test_read_binding_invalid_json_raises_cli_error(self):
+        from cli._common import CliError, read_binding
+        Path(self.binding).write_text("{bad", encoding="utf-8")
+        with self.assertRaises(CliError) as ctx:
+            read_binding()
+        msg = str(ctx.exception)
+        self.assertIn(self.binding, msg)
+        self.assertIn("JSON", msg)
+        self.assertIn("备份", msg)
+
+    def test_read_binding_non_dict_raises_cli_error(self):
+        from cli._common import CliError, read_binding
+        Path(self.binding).write_text("[]", encoding="utf-8")
+        with self.assertRaises(CliError) as ctx:
+            read_binding()
+        msg = str(ctx.exception)
+        self.assertIn(self.binding, msg)
+        self.assertIn("对象", msg)
+        self.assertIn("备份", msg)
+
+    def test_write_binding_uses_unique_same_dir_temp_file(self):
+        from cli._common import write_binding
+        dirname = os.path.dirname(self.binding)
+        seen = []
+        real_replace = os.replace
+
+        def replace(src, dst):
+            seen.append((Path(src).name, Path(dst).name, os.path.dirname(src), Path(src).is_file()))
+            return real_replace(src, dst)
+
+        with mock.patch("cli._common.os.replace", side_effect=replace):
+            write_binding(base_token="bas_1")
+            write_binding(base_token="bas_2")
+        self.assertEqual(len(seen), 2)
+        for src_name, dst_name, src_dir, exists in seen:
+            self.assertEqual((dst_name, src_dir, exists), ("binding.json", dirname, True))
+            self.assertNotEqual(src_name, "binding.json.tmp")
+        self.assertNotEqual(seen[0][0], seen[1][0])
+
+    def test_write_binding_replace_failure_keeps_old_file_and_cleans_temp(self):
+        from cli._common import write_binding
+        Path(self.binding).write_text(json.dumps({"base_token": "bas_old"}), encoding="utf-8")
+        with mock.patch("cli._common.os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                write_binding(base_token="bas_new")
+        self.assertEqual(self.bound()["base_token"], "bas_old")
+        self.assertEqual(os.listdir(self.tmp), ["binding.json"])
+
+    def test_corrupt_binding_scripts_fail_cleanly_without_swallowing(self):
+        Path(self.binding).write_text("{bad", encoding="utf-8")
+        folder = make_folder(self.tmp)
+        fake = CliFake()
+        cases = [("bootstrap", []),
+                 ("rerun", ["--folder", folder, "--mode", "check"]),
+                 ("scan_next", ["--root", self.tmp]),
+                 ("ingest_erp", ["--folder", folder, "--shop", "店A"])]
+        for name, args in cases:
+            with self.subTest(script=name):
+                code, out, err = cli(name, args, fake)
+                self.assertEqual(code, 1)
+                self.assertIsNone(out)
+                self.assertNotIn("Traceback", err)
+                self.assertIn("CliError", err)
+                self.assertIn(self.binding, err)
 
     def test_scripts_use_the_binding_without_a_token(self):
         fake = CliFake()
@@ -1258,6 +1401,30 @@ class RerunTest(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertFalse(out["found"])
 
+    def _bind_previous_style(self):
+        from unittest import mock
+        Path(os.environ["ANGE_BINDING_FILE"]).write_text(json.dumps({
+            "bases": {"wt1": {"style_code": "wt1", "base_token": TOKEN}},
+            "active": {"folder": "wt1", "style_code": "wt1"}}, ensure_ascii=False), encoding="utf-8")
+
+    def test_check_new_unbound_style_reports_not_found(self):
+        self.set_state(资料状态="已确认", 草稿状态="草稿已保存", 草稿ID="d1")
+        self._bind_previous_style()
+        code, out, err = cli("rerun", ["--folder", "/x/wt2", "--style-code", "wt2", "--mode", "check"],
+                             self.fake)
+        self.assertEqual(code, 0, err)
+        self.assertFalse(out["found"])
+
+    def test_full_new_unbound_style_does_not_touch_previous_base(self):
+        self.set_state(资料状态="已确认", 草稿状态="草稿已保存", 草稿ID="d1")
+        self._bind_previous_style()
+        code, out, err = cli("rerun", ["--folder", "/x/wt2", "--style-code", "wt2", "--mode", "full"],
+                             self.fake)
+        self.assertEqual(code, 1)
+        self.assertIn("bootstrap", err)
+        row = self.product()
+        self.assertEqual((row.get("草稿状态"), row.get("草稿ID")), ("草稿已保存", "d1"))
+
 
 class ResolveOrderTest(unittest.TestCase):
     """写操作的 Base 解析顺序（_common.resolve_base_token）。"""
@@ -1306,6 +1473,15 @@ class ResolveOrderTest(unittest.TestCase):
         with self.assertRaises(Exception) as ctx:
             self.resolve(style_code="wtZ")
         self.assertIn("bootstrap", str(ctx.exception))
+
+    def test_explicit_identity_not_bound_does_not_fall_back_to_active_or_last(self):
+        self.write({"bases": {"wt1": {"style_code": "wt1", "base_token": "bas_1"}},
+                    "active": {"folder": "wt1", "style_code": "wt1"},
+                    "last_batch": {"style_code": "wt1", "base_token": "bas_1"}})
+        for kw in ({"folder": "/x/wt2"}, {"style_code": "wt2"}, {"folder": "/x/wt2", "style_code": "wt2"}):
+            with self.assertRaises(Exception) as ctx:
+                self.resolve(**kw)
+            self.assertIn("bootstrap", str(ctx.exception))
 
 
 class ScanNextTest(unittest.TestCase):
@@ -1390,56 +1566,95 @@ class SkillDocTest(unittest.TestCase):
 
     def test_skill_md_privacy_and_boundary(self):
         text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        for phrase in ("name: doudian-listing", "图片OCR验证", "豆包", "sha256", "只建草稿", "已确认",
+        for phrase in ("name: doudian-listing-api", "图片OCR验证", "豆包", "sha256", "只建草稿", "已确认",
                        "references/prep/vision-prompt.md", "references/prep/washlabel-prompt.md",
                        "references/prep/category-vision-prompt.md", "next_step"):
             self.assertIn(phrase, text)
 
 
-@unittest.skipUnless(SAMPLE.is_dir(), "真实样例文件夹不存在")
-class RealSampleEndToEndTest(unittest.TestCase):
-    def test_real_folder_to_batch_status(self):
-        tmp = tempfile.mkdtemp()
-        try:
-            folder = shutil.copytree(SAMPLE, Path(tmp) / SAMPLE.name)
-            fake = CliFake()
-            self.assertEqual(cli("validate_folder", ["--folder", str(folder)], fake)[0], 0)
-            code, boot, err = cli("bootstrap", [], fake)
-            self.assertEqual(code, 0, err)
-            token = boot["base_token"]
-            code, ing, err = cli("ingest_erp", ["--base-token", token, "--folder", str(folder),
-                                                "--shop", "店A", "--operator", "ou_1"], fake)
-            self.assertEqual(code, 0, err)
-            rid = ing["products"][0]["record_id"]
-            self.assertTrue(ing["category"]["needs_vision"])  # 分类=外套，多候选
-            common = ["--base-token", token, "--product", rid]
-            self.assertEqual(cli("register_assets", common + ["--folder", str(folder)], fake)[1]["registered"], 11)
-            code, o, _ = cli("apply_ocr", common + ["--washlabel", str(WASHLABEL)], fake)
-            self.assertEqual((o["ocr_erp_mismatch"], o["material_errors"]), ([], []))
-            cat = write_json(tmp, "c.json", '```json\n{"cid": 1000003351, "confidence": 0.92, "evidence": "卫衣"}\n```')
-            code, o, _ = cli("apply_vision", common + ["--category-vision", cat], fake)
-            self.assertEqual(o["category"]["rules_file"], "references/prep/field-rules/1000003351.json")
-            vis = write_json(tmp, "v.json", {"items": [
-                {"key": "袖长", "value": "长袖", "confidence": 0.95, "evidence": "袖口在手腕"},
-                {"key": "领型", "value": "圆领", "confidence": 0.6, "evidence": "领口"}]})
-            code, o, _ = cli("apply_vision", common + ["--vision", vis], fake)
-            self.assertEqual((o["written"], o["pending"]), (["袖长"], ["领型"]))
-            code, o, _ = cli("apply_defaults", common, fake)
-            self.assertEqual(self.field("适用年龄")["值"], "18岁以上")  # 卫衣无对应项也直接填
-            self.assertEqual(self.field("品牌")["值"], "ANGE QUYANG")
-            code, o, _ = cli("plan_media", common + ["--folder", str(folder)], fake)
-            self.assertEqual(o["plan"]["skipped"], ["白底图"])
-            self.assertTrue((Path(folder) / "02_图片处理" / "01_识别" / "media-plan.json").is_file())
-            code, o, _ = cli("generate_title", common, fake)
-            self.assertIn("低弹丝", o["title"])
-            code, st, _ = cli("batch_status", ["--base-token", token, "--batch-no", "wt26101392",
-                                               "--mark-collected"], fake)
-            self.assertEqual(st["next_step"], "wait_confirm")
-            # 品牌/厚度/年龄/季节已直接填；版型/袖型在卫衣选项里没有，仍需平台新建
-            self.assertEqual({g["key"] for g in st["gaps"]},
-                             {"类目", "领型", "服装版型", "袖型"})
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+class RealSampleEndToEndTest(Base):
+    """不依赖仓库外真实样例：用同结构的合成款目录跑完整 A 段链路。"""
+
+    def setUp(self):
+        super().setUp()
+        self.fake = CliFake()  # bootstrap 需要 auth status
+
+    def make_sample_folder(self):
+        folder = Path(self.tmp) / "wt26101392"
+        raw = folder / "01_原始资料"
+        raw.mkdir(parents=True)
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(["款式编码", "商品编码", "颜色", "规格", "商品名称", "面料成分", "分类"])
+        sizes = ("XS", "S", "M", "L")
+        for i, size in enumerate(sizes):
+            ws.append(["wt26101392" if i == 0 else None, f"0wt26101392{i}", "蓝色", size,
+                       "火柴人  刺绣卫衣" if i == 0 else None,
+                       SAMPLE_FABRIC if i == 0 else None, "外套" if i == 0 else None])
+        wb.save(raw / "商品资料.xlsx")
+        dirs = (("主图", "01_主图.jpg"), ("主图3x4", "01_主图.jpg"),
+                ("模特尺码图", "尺码图.jpg"), ("规格图", "蓝色.jpg"),
+                ("水洗标", "01_水洗标.jpg"))
+        for d, name in dirs:
+            p = folder / "03_成图" / d
+            p.mkdir(parents=True)
+            (p / name).write_bytes(f"{d}{name}".encode())
+        details = folder / "03_成图" / "细节图"
+        details.mkdir(parents=True)
+        for i in range(6):
+            (details / f"0{i + 1}_细节图.jpg").write_bytes(f"detail{i}".encode())
+        return str(folder)
+
+    def test_synthetic_folder_to_batch_status(self):
+        folder = self.make_sample_folder()
+        fake = self.fake
+        self.assertEqual(cli("validate_folder", ["--folder", folder], fake)[0], 0)
+        code, boot, err = cli("bootstrap", [], fake)
+        self.assertEqual(code, 0, err)
+        token = boot["base_token"]
+        code, ing, err = cli("ingest_erp", ["--base-token", token, "--folder", folder,
+                                            "--shop", "店A", "--operator", "ou_1"], fake)
+        self.assertEqual(code, 0, err)
+        rid = ing["products"][0]["record_id"]
+        self.assertTrue(ing["category"]["needs_vision"])  # 分类=外套，多候选
+        common = ["--base-token", token, "--product", rid]
+        code, assets, err = cli("register_assets", common + ["--folder", folder], fake)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(assets["registered"], 11)
+        code, o, err = cli("apply_ocr", common + ["--washlabel", str(WASHLABEL)], fake)
+        self.assertEqual(code, 0, err)
+        self.assertEqual((o["ocr_erp_mismatch"], o["material_errors"]), ([], []))
+        cat = write_json(self.tmp, "c.json", json.dumps({
+            "cid": 1000003351, "confidence": 0.92, "evidence": "卫衣"}))
+        code, o, err = cli("apply_vision", common + ["--category-vision", cat], fake)
+        self.assertEqual(code, 0, err)
+        rules_file = Path(o["category"]["rules_file"])
+        self.assertTrue(rules_file.is_file())
+        self.assertEqual(rules_file.name, "1000003351.json")
+        vis = write_json(self.tmp, "v.json", {"items": [
+            {"key": "袖长", "value": "长袖", "confidence": 0.95, "evidence": "袖口在手腕"},
+            {"key": "领型", "value": "圆领", "confidence": 0.6, "evidence": "领口"}]})
+        code, o, err = cli("apply_vision", common + ["--vision", vis], fake)
+        self.assertEqual(code, 0, err)
+        self.assertEqual((o["written"], o["pending"]), (["袖长"], ["领型"]))
+        code, o, err = cli("apply_defaults", common, fake)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.field("适用年龄")["值"], "18岁以上")  # 卫衣无对应项也直接填
+        self.assertEqual(self.field("品牌")["值"], "ANGE QUYANG")
+        code, o, err = cli("plan_media", common + ["--folder", folder], fake)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(o["plan"]["skipped"], ["白底图"])
+        self.assertTrue((Path(folder) / "02_图片处理" / "01_识别" / "media-plan.json").is_file())
+        code, o, err = cli("generate_title", common, fake)
+        self.assertEqual(code, 0, err)
+        self.assertIn("低弹丝", o["title"])
+        code, st, err = cli("batch_status", ["--base-token", token, "--batch-no", "wt26101392",
+                                             "--mark-collected"], fake)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(st["next_step"], "wait_confirm")
+        # 品牌/厚度/年龄/季节已直接填；版型/袖型在卫衣选项里没有，仍需平台新建
+        self.assertEqual({g["key"] for g in st["gaps"]},
+                         {"类目", "领型", "服装版型", "袖型"})
 
 
 if __name__ == "__main__":

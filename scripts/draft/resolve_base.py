@@ -23,20 +23,39 @@ def _resolve(data, explicit, style_code, folder):
     active = data.get("active") or {}
     last = data.get("last_batch") or {}
     key = Path(folder).name if folder else None
-    code = style_code or active.get("style_code") or last.get("style_code")
-    for k in dict.fromkeys(x for x in (key, style_code, active.get("folder"),
-                                       active.get("style_code"), last.get("style_code")) if x):
+    if key or style_code:
+        # 显式给了款式身份：只认该款自己的 Base，不回落到别的款
+        if key:
+            entry = bases.get(key)
+            token = _entry_token(entry)
+            if token and (not style_code or not isinstance(entry, dict)
+                          or not entry.get("style_code") or entry.get("style_code") == style_code):
+                return token, "product", entry.get("base_url") if isinstance(entry, dict) else None
+        if style_code:
+            entry = bases.get(style_code)
+            if _entry_token(entry):
+                return (_entry_token(entry), "product",
+                        entry.get("base_url") if isinstance(entry, dict) else None)
+            for entry in bases.values():
+                if isinstance(entry, dict) and entry.get("style_code") == style_code and entry.get("base_token"):
+                    return entry["base_token"], "product", entry.get("base_url")
+        if not bases and data.get("base_token"):
+            return data["base_token"], "legacy", data.get("base_url")
+        return None, None, None
+    for k in dict.fromkeys(x for x in (active.get("folder"), active.get("style_code"),
+                                       last.get("style_code")) if x):
         token = _entry_token(bases.get(k))
         if token:
             entry = bases.get(k) if isinstance(bases.get(k), dict) else {}
             return token, "product", entry.get("base_url")
+    code = active.get("style_code") or last.get("style_code")
     if code:
         for entry in bases.values():
             if isinstance(entry, dict) and entry.get("style_code") == code and entry.get("base_token"):
                 return entry["base_token"], "product", entry.get("base_url")
-    if last.get("base_token") and (not code or last.get("style_code") == code):
+    if last.get("base_token") and bases and (not code or last.get("style_code") == code):
         return last["base_token"], "last_batch", None
-    if data.get("base_token"):
+    if not bases and data.get("base_token"):
         return data["base_token"], "legacy", data.get("base_url")
     return None, None, None
 
@@ -61,7 +80,7 @@ def main() -> int:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        print("没有找到 Base 绑定：请先运行 doudian-listing 的 scripts/prep/cli/bootstrap.py --style-code <款式编码> --folder <款目录>",
+        print("没有找到 Base 绑定：请先运行 doudian-listing-api 的 scripts/prep/cli/bootstrap.py --style-code <款式编码> --folder <款目录>",
               file=sys.stderr)
         return 1
     token, source, entry_url = _resolve(data, explicit, style_code, folder)

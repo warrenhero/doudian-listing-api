@@ -2,14 +2,23 @@ import json
 import unittest
 from pathlib import Path
 
-from core.intents import load_intents, resolve_intent
+from core.intents import intents_for, load_intents, resolve_intent
+from core.live_catalog import rules_from_schema
+from tests.fake_doudian import _schema
 
 SKILL = Path(__file__).resolve().parents[4]
 CONFIG = SKILL / "resources" / "config"
 RULES_DIR = SKILL / "references" / "prep" / "field-rules"
+CATEGORY_DIR = SKILL / "references" / "draft" / "categories"
 INTENTS = json.loads((CONFIG / "intents.json").read_text(encoding="utf-8"))
-KLASS = json.loads((CONFIG / "klass-map.json").read_text(encoding="utf-8"))
+KLASS = json.loads((CONFIG / "attribute-klass.json").read_text(encoding="utf-8"))
 CATEGORIES = ["半身裙", "卫衣", "针织衫"]
+PATHS = {
+    "半身裙": "服装 > 女装 > 半身裙",
+    "卫衣": "服装 > 女装 > 卫衣",
+    "针织衫": "服装 > 女装 > 针织衫/毛衣/羊毛衫",
+}
+CIDS = {"半身裙": "1000003347", "卫衣": "1000003351", "针织衫": "1000008296"}
 # 2026-12-01 会议：这些候选平台现有选项里没有，需在正常入口新建（A 段先标待确认）
 NEEDS_CREATE = {
     ("卫衣", "服装版型", "常规"), ("针织衫", "服装版型", "常规"),
@@ -18,13 +27,13 @@ NEEDS_CREATE = {
 
 
 def load_specs(cat):
-    data = json.loads((RULES_DIR / f"{cat}.json").read_text(encoding="utf-8"))
+    data = json.loads((RULES_DIR / f"{CIDS[cat]}.json").read_text(encoding="utf-8"))
     return {f["key"]: f for f in data["fields"]}
 
 
 def resolve(cat, key):
     spec = load_specs(cat)[key]
-    return resolve_intent(spec, INTENTS[cat].get(key))
+    return resolve_intent(spec, intents_for(INTENTS, PATHS[cat]).get(key))
 
 
 class IntentsTest(unittest.TestCase):
@@ -92,17 +101,32 @@ class IntentsTest(unittest.TestCase):
         for cat in CATEGORIES:
             self.assertEqual(resolve(cat, "风格")["value"], "休闲风")
 
+    def test_intents_are_keyed_by_full_category_path(self):
+        self.assertIn(PATHS["针织衫"], INTENTS)
+        self.assertNotIn("针织衫", INTENTS)
+        self.assertNotIn("卫衣", INTENTS)
+        self.assertEqual(intents_for(INTENTS, "服装 > 女装 > 卫衣")["适用年龄"]["candidates"], ["18岁以上"])
+
+    def test_other_gender_and_child_categories_do_not_reuse_womens_defaults(self):
+        for path in ("服装 > 男装 > 卫衣", "服装 > 童装 > 卫衣",
+                     "服装 > 童装 > 半身裙",
+                     "服装 > 男装 > 针织衫/毛衣/羊毛衫",
+                     "服装 > 童装 > 针织衫/毛衣/羊毛衫"):
+            self.assertEqual(intents_for(INTENTS, path), {}, path)
+            self.assertEqual(resolve_intent({}, intents_for(INTENTS, path).get("适用人群")),
+                             {"value": None, "pending": True, "candidate": None})
+
     def test_load_intents(self):
-        self.assertEqual(load_intents()["卫衣"]["适用年龄"]["candidates"], ["18岁以上"])
+        self.assertEqual(load_intents()[PATHS["卫衣"]]["适用年龄"]["candidates"], ["18岁以上"])
 
     def test_plus_size_intent_removed(self):
         for cat in ("卫衣", "针织衫"):
-            self.assertNotIn("是否加大码", INTENTS[cat])
+            self.assertNotIn("是否加大码", intents_for(INTENTS, PATHS[cat]))
 
     def test_all_candidates_are_options_need_create_or_direct(self):
         for cat in CATEGORIES:
             specs = load_specs(cat)
-            for key, rule in INTENTS[cat].items():
+            for key, rule in intents_for(INTENTS, PATHS[cat]).items():
                 self.assertIn(key, specs, (cat, key))
                 for cand in rule["candidates"]:
                     if cand in specs[key]["options"] or rule.get("direct"):
@@ -125,9 +149,15 @@ class IntentsTest(unittest.TestCase):
                 if spec:
                     self.assertEqual(spec["klass"], 3, (cat, k))
 
+    def test_vision_prompt_excludes_non_visual_fields(self):
+        text = (SKILL / "references" / "prep" / "vision-prompt.md").read_text(encoding="utf-8")
+        self.assertIn("填充物种类", text)
+
     def test_no_duplicate_options(self):
         for cat in CATEGORIES:
-            for key, spec in load_specs(cat).items():
+            data = json.loads((CATEGORY_DIR / f"{CIDS[cat]}.json").read_text(encoding="utf-8"))
+            specs = {f["key"]: f for f in rules_from_schema(_schema(data), KLASS, cat)["fields"]}
+            for key, spec in specs.items():
                 options = spec.get("options") or []
                 self.assertEqual(len(options), len(set(options)), (cat, key))
 

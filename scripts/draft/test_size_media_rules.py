@@ -13,7 +13,7 @@ def sample():
 def asset(role,**kw):
  base={'role':role,'hash':role,'source_ref':'fixture:asset','scope':'common','enabled':True,'use_authorization_ref':'fixture:use'}
  if role in ('logo','detail','model_size'):base.update(scope='style',style_key='SYNTHETIC-1')
- if role=='logo':base.update(colors=['red'])
+ if role=='logo':base.update(colors=['red'],layout='single')
  return dict(base,**kw)
 class Tests(unittest.TestCase):
  def test_full_sizes_not_sale_s(self):self.assertEqual([r['size'] for r in m.style_sizes(sample())['rows']],['XS','S','M','L'])
@@ -51,6 +51,27 @@ class Tests(unittest.TestCase):
   p=sample();p['skus']=copy.deepcopy(p['full_style_skus']);self.assertEqual([x['size'] for x in m.sizes(p)['rows']],['XS','S','M','L'])
  def test_new_media_order(self):
   p=sample();p['media_assets']=[asset(r) for r in reversed(m.DETAIL_ORDER)];p['media_assets'][-1]['layout']='single';self.assertEqual([x['role'] for x in m.media(p)['ordered']],m.DETAIL_ORDER)
+ def test_detail_order_matches_documented_eight_steps(self):
+  self.assertEqual(len(m.DETAIL_ORDER),8)
+  self.assertEqual(m.DETAIL_ORDER,['model_size','logo','hint','detail','warranty','presale','washing','care'])
+ def test_documented_eight_step_order_input_accepted(self):
+  p=sample();p['media_assets']=[asset(r) for r in m.DETAIL_ORDER]
+  p['detail_order']=['model_size','logo','hint','detail','warranty','presale','washing','care']
+  self.assertEqual([x['role'] for x in m.media(p)['ordered']],p['detail_order'])
+ def test_custom_order_rejects_missing_or_unknown_role(self):
+  for bad in (m.DETAIL_ORDER[:-1], m.DETAIL_ORDER[:-1]+['unknown'], m.DETAIL_ORDER+['notice']):
+   p=sample();p['media_assets']=[];p['detail_order']=bad
+   with self.assertRaises(m.LayoutError):m.media(p)
+ def test_legacy_aliases_and_fur_notice_compat(self):
+  p=sample()
+  p['media_assets']=[asset('care_cover',hash='c1'),asset('material_care',hash='c2',materials=['羊毛']),asset('fur_notice',hash='f1')]
+  p['confirmed_materials']=['羊毛']
+  ordered=m.media(p)['ordered']
+  self.assertEqual([x['hash'] for x in ordered],['c1','c2'])
+  self.assertNotIn('fur_notice',[x['role'] for x in ordered])
+ def test_legacy_fur_notice_not_in_default_order(self):
+  p=sample();p['media_assets']=[asset('fur_notice',hash='f1')]
+  self.assertEqual(m.media(p)['ordered'],[])
  def test_missing_style_images_still_common(self):
   p=sample();p['media_assets']=[asset('presale'),asset('washing')];o=m.media(p);self.assertEqual(len(o['ordered']),2);self.assertTrue(o['gaps'])
  def test_wrong_brand_skipped(self):

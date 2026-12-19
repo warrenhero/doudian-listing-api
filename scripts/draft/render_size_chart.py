@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Create a sourced size-reference image; no invented measurements or browser writes."""
-import argparse,json
+import argparse,json,math
 from pathlib import Path
 
 def validate(data):
@@ -15,7 +15,7 @@ def validate(data):
    if v is None:raise ValueError('模板必需字段缺失，先补资料')
    if c.get('unit'):
     vals=v if isinstance(v,list) else [v]
-    if len(vals)>2 or not vals or any(isinstance(x,bool) or not isinstance(x,(int,float)) or x<=0 for x in vals):raise ValueError('量值非法')
+    if len(vals)>2 or not vals or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(float(x)) or x<=0 for x in vals):raise ValueError('量值非法')
     if len(vals)==2 and vals[0]>vals[1]:raise ValueError('区间倒置')
    elif not isinstance(v,str):raise ValueError('文本列类型错误')
  return cols,rows
@@ -51,5 +51,5 @@ def render(data,output,font_path):
  im.save(target,'PNG');return {'path':str(target),'width':width,'height':height,'mock':data.get('mock') is True}
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--input',required=True);p.add_argument('--output',required=True);p.add_argument('--font',required=True);a=p.parse_args();print(json.dumps(render(json.loads(Path(a.input).read_text()),a.output,a.font),ensure_ascii=False))
+ p=argparse.ArgumentParser();p.add_argument('--input',required=True);p.add_argument('--output',required=True);p.add_argument('--font',required=True);a=p.parse_args();print(json.dumps(render(json.loads(Path(a.input).read_text(encoding='utf-8')),a.output,a.font),ensure_ascii=False))
 if __name__=='__main__':main()

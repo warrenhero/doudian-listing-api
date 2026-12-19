@@ -5,7 +5,27 @@ from pathlib import Path
 
 class LayoutError(ValueError):pass
 SIZE_ORDER=['XXXS','XXS','XS','S','M','L','XL','XXL','XXXL','4XL','5XL','6XL']
-DETAIL_ORDER=['logo','detail','model_size','fur_notice','care_cover','material_care','presale','washing','warranty']
+DETAIL_ORDER=['model_size','logo','hint','detail','warranty','presale','washing','care']
+ROLE_ALIASES={'notice':'hint','tip':'hint','prompt':'hint','care_cover':'care','material_care':'care'}
+IGNORED_DETAIL_ROLES={'fur_notice'}
+CARE_ROLE_RANK={'care':0,'care_cover':0,'material_care':1}
+def _canonical_role(role):
+ if not isinstance(role,str):return None
+ if role in DETAIL_ORDER:return role
+ return ROLE_ALIASES.get(role)
+def _resolve_order(raw):
+ if raw is None:return list(DETAIL_ORDER)
+ if not isinstance(raw,list):raise LayoutError('图序规则必须是角色列表')
+ order=[]
+ for role in raw:
+  if isinstance(role,str) and role in IGNORED_DETAIL_ROLES:continue
+  canonical=_canonical_role(role)
+  if canonical is None:raise LayoutError('图序规则含未知图片角色：'+str(role))
+  if canonical in order:raise LayoutError('图序规则重复角色：'+str(role))
+  order.append(canonical)
+ if len(order)!=len(DETAIL_ORDER) or set(order)!=set(DETAIL_ORDER):
+  raise LayoutError('图序规则必须完整覆盖商详 8 步角色：'+','.join(DETAIL_ORDER))
+ return order
 def size_key(row):return row.get('size') or row.get('spec',{}).get('尺码') or row.get('spec',{}).get('尺码大小')
 def fact_ok(f):return isinstance(f,dict) and f.get('source_ref') and f.get('origin') in ('customer','customer_confirmed','approved_warehouse') and f.get('nature')=='real'
 def range_value(f,unit):
@@ -68,10 +88,9 @@ def media(packet):
  items=packet.get('media_assets',[]);selected=[];gaps=[];seen=set();colors=packet.get('all_style_colors')
  if not isinstance(colors,list) or not colors or not packet.get('all_style_colors_complete') or not packet.get('all_style_colors_source_ref'):
   return {'ready':False,'ordered':[],'gaps':[{'field':'图文首图','reason':'需本款全部颜色，不从本次售卖颜色推单色/多色'}]}
- order=packet.get('detail_order',DETAIL_ORDER)
- if not isinstance(order,list) or len(order)!=len(set(order)) or set(order)!=set(DETAIL_ORDER):raise LayoutError('图序规则必须完整覆盖已有图片角色；未知角色需技术适配')
+ order=_resolve_order(packet.get('detail_order',DETAIL_ORDER))
  for role in order:
-  candidates=[x for x in items if x.get('role')==role]
+  candidates=[x for x in items if _canonical_role(x.get('role'))==role]
   if role=='logo':candidates=[x for x in candidates if x.get('layout')==('single' if len(colors)==1 else 'multi')]
   valid=[]
   for x in candidates:
@@ -90,14 +109,20 @@ def media(packet):
    if reason:gaps.append({'field':'图文:'+role,'source_ref':x.get('source_ref'),'reason':reason});continue
    if x['hash'] not in seen:valid.append(x);seen.add(x['hash'])
   if len(valid)>1:
-   if role in ('detail','material_care'):
+   if role=='detail':
     if any(not isinstance(x.get('source_order'),int) for x in valid):raise LayoutError('多张同用途图片必须有客户来源顺序')
     valid.sort(key=lambda x:x['source_order'])
+   elif role=='care':
+    if all(isinstance(x.get('source_order'),int) for x in valid):valid.sort(key=lambda x:x['source_order'])
+    else:
+     ranks=[CARE_ROLE_RANK.get(x.get('role')) for x in valid]
+     if any(r is None for r in ranks) or len(set(ranks))!=len(ranks):raise LayoutError('多张养护图必须有客户来源顺序或明确首页/材质区分')
+     valid.sort(key=lambda x:CARE_ROLE_RANK.get(x.get('role'),0))
    else:raise LayoutError('同用途多候选不能取首条: '+role)
   selected+=valid
-  if not valid and role in ('logo','detail','model_size','presale','washing','warranty'):gaps.append({'field':'图文:'+role,'reason':'缺适用图片，本次草稿先不放，回写客户图片待补栏'})
+  if not valid:gaps.append({'field':'图文:'+role,'reason':'缺适用图片，本次草稿先不放，回写客户图片待补栏'})
  return {'ready':True,'ordered':[dict(x,target_order=i+1) for i,x in enumerate(selected)],'gaps':gaps,'missing_images_do_not_block_draft':True,'auto_generate_images':False}
 def main():
- p=argparse.ArgumentParser();p.add_argument('--input',required=True);p.add_argument('--output',required=True);a=p.parse_args();d=json.loads(Path(a.input).read_text());o={'size_assistant':sizes(d),'detail_media':media(d)}
+ p=argparse.ArgumentParser();p.add_argument('--input',required=True);p.add_argument('--output',required=True);a=p.parse_args();d=json.loads(Path(a.input).read_text(encoding='utf-8'));o={'size_assistant':sizes(d),'detail_media':media(d)}
  with Path(a.output).open('x',encoding='utf-8') as f:json.dump(o,f,ensure_ascii=False,indent=2)
 if __name__=='__main__':main()

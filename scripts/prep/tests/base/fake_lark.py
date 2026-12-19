@@ -250,7 +250,7 @@ class FakeLark:
 
     def _view_list(self, flags: dict) -> dict:
         t = self._named(flags)
-        return {"views": [{"id": f"vew_{n}", "name": n, "type": v["type"]}
+        return {"views": [{"id": v.get("id") or f"vew_{n}", "name": n, "type": v["type"]}
                           for n, v in t["views"].items()]}
 
     def _view_create(self, flags: dict) -> dict:
@@ -259,16 +259,20 @@ class FakeLark:
         self.bodies.append(("+view-create", flags["table-id"], body))
         if body["name"] in t["views"]:
             raise ValueError(f"view exists: {body['name']}")
-        t["views"][body["name"]] = {"type": body.get("type", "grid"), "filter": None, "group": None}
-        return {"view": {"view_id": f"vew_{body['name']}", "view_name": body["name"]}}
+        vid = f"vew_{body['name']}"
+        t["views"][body["name"]] = {"id": vid, "type": body.get("type", "grid"),
+                                    "filter": None, "group": None}
+        return {"view": {"view_id": vid, "view_name": body["name"]}}
 
     def _view(self, flags: dict) -> dict:
         t = self._named(flags)
-        vid = flags["view-id"]
-        vid = vid[len("vew_"):] if vid not in t["views"] and vid.startswith("vew_") else vid
-        if vid not in t["views"]:
-            raise ValueError(f"view not found: {flags['view-id']}")
-        return t["views"][vid]
+        raw = flags["view-id"]
+        for v in t["views"].values():
+            if v.get("id") == raw:
+                return v
+        if raw in t["views"]:
+            raise ValueError(f"--view-id expects view id like vew_{raw}, got view name: {raw}")
+        raise ValueError(f"view not found: {raw}")
 
     def _view_get_visible(self, flags: dict) -> dict:
         v = self._view(flags)

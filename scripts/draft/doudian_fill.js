@@ -5,6 +5,9 @@ async (page) => {
   const MODE = __MODE__;
   const URL_PART = __URL_PART__;
   const started = Date.now();
+  // 动态文本进入正则/CSS 属性前转义，保持按字面精确匹配（不做模糊）。
+  const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escCss = (s) => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 
   const pages = page.context().pages();
   let targets = pages.filter((x) => x.url() === URL_PART);
@@ -16,13 +19,13 @@ async (page) => {
   await p.bringToFront();
   // 不改调用方视口：新 UI 右栏字段在 CSS x≈1800，缩视口曾导致点击全部超时（2026-12-02/03 两次实测）。
 
-  const field = (label) => p.locator(`[attr-field-id="${label}"]`).first();
+  const field = (label) => p.locator(`[attr-field-id="${escCss(label)}"]`).first();
   const dropdown = () => p.locator('.ecom-g-select-dropdown:not(.ecom-g-select-dropdown-hidden)').last();
   // 每个 ecom select 的弹层都常驻 DOM，class 带 auto-dropdown-id-<字段名>：按字段名精确取，别用 last()。
   // 例外（2026-12-03 实测）：风格/图案/里料材质 是 tree-select，弹层没有 auto-dropdown-id-*，
   // 列表还虚拟化（只渲染约 10 项），必须退回可见的 .ecom-g-tree-select-dropdown 再靠打字过滤。
   const dropdownFor = async (label) => {
-    const byId = p.locator(`.auto-dropdown-id-${label}`);
+    const byId = p.locator(`[class~="auto-dropdown-id-${escCss(label)}"]`);
     if (await byId.count()) return byId.first();
     return p.locator('.ecom-g-tree-select-dropdown:visible').last();
   };
@@ -91,7 +94,8 @@ async (page) => {
     [...el.querySelectorAll('.ecom-g-select-selection-item')].map((e) => (e.getAttribute('title') || e.innerText).trim()));
 
   const readback = () => p.evaluate((jobColors) => {
-    const first = (label) => document.querySelector(`[attr-field-id="${label}"]`);
+    const escAttr = (s) => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    const first = (label) => document.querySelector(`[attr-field-id="${escAttr(label)}"]`);
     const textInputs = (el) => [...el.querySelectorAll('input,textarea')].filter((i) =>
       !['file', 'search', 'radio', 'checkbox'].includes(i.type) && i.getAttribute('role') !== 'combobox');
     const stripRemark = (t) => (t || '').replace(/（.*）$/, ''); // a filled 备注 shows as "XS（80-95斤 …）"
@@ -175,7 +179,7 @@ async (page) => {
   // create=true: when no exact option exists, click the platform's「新建」option for this value.
   const pick = async (label, value, create = false) => {
     const dd = await dropdownFor(label);
-    const exact = dd.locator(`.ecom-g-select-item-option[title="${value}"]`)
+    const exact = dd.locator(`.ecom-g-select-item-option[title="${escCss(value)}"]`)
       .or(dd.locator('.ecom-g-select-tree-title').getByText(value, { exact: true }));
     if (!(await exact.count())) {
       // searchable and virtual lists render the option only after typing.
@@ -225,7 +229,7 @@ async (page) => {
         await dd.locator('input[placeholder="请输入自定义属性"]').first().fill(value, quick);
         await jsClick(dd.locator('img[alt="确认"]'));
         await pause();
-        const created = dd.locator(`.ecom-g-select-item-option[title="${value}"]`)
+        const created = dd.locator(`.ecom-g-select-item-option[title="${escCss(value)}"]`)
           .or(dd.locator(`.ecom-g-select-tree-title`).getByText(value, { exact: true }));
         if (await created.count()) {
           await jsClick(created);
@@ -430,7 +434,7 @@ async (page) => {
       await jsClick(picker);
     } else if (openWith) {
       const chip = p.locator('[attr-field-id="商品规格"] .ecom-g-cascader-picker')
-        .filter({ hasText: new RegExp(`^${openWith}$`) }).first();
+        .filter({ hasText: new RegExp(`^${escRe(openWith)}$`) }).first();
       if (!(await chip.count())) throw new Error(`找不到「${openWith}」的规格入口`);
       await jsClick(chip);
     } else {
@@ -439,16 +443,16 @@ async (page) => {
     const pop = await cascaderPopup();
     // 2026-12-03 实测：级联会记住上次的分组，再次打开可能直接停在「中国码」层、没有分组列；
     // 这时硬点 li[title="中国码"] 抛「元素不存在」，整步静默失败（尺码一个都没加上）。分组列存在才点。
-    const groupItem = pop.locator(`li[title="${group}"]`);
+    const groupItem = pop.locator(`li[title="${escCss(group)}"]`);
     if (await groupItem.count()) {
       await jsClick(groupItem);
       await pause(600);
     }
     for (const value of wantedValues) {
-      let item = pop.locator(`li[title="${value}"]`);
+      let item = pop.locator(`li[title="${escCss(value)}"]`);
       if (!(await item.count()) && creatable) {
         await createCascaderValue(pop, dimension, value);
-        item = pop.locator(`li[title="${value}"]`);
+        item = pop.locator(`li[title="${escCss(value)}"]`);
       }
       // 列是虚拟滚动的：目标项还没渲染时先等一会儿，再滚到它。
       if (!(await item.count())) {
@@ -478,16 +482,16 @@ async (page) => {
   // AI 预填了别的颜色时，级联里取消旧色的勾选，再勾目标色（2026-12-03 实测颜色也是 checkbox）。
   const removeColor = async (color) => {
     const picker = p.locator('[attr-field-id="商品规格"] .ecom-g-cascader-picker')
-      .filter({ hasText: new RegExp(`^${color}$`) }).first();
+      .filter({ hasText: new RegExp(`^${escRe(color)}$`) }).first();
     await jsClick(picker);
     const pop = await cascaderPopup();
     const group = (JOB.color_group_map || {})[color] || JOB.color_groups[color];
-    const groupItem = pop.locator(`li[title="${group}"]`);
+    const groupItem = pop.locator(`li[title="${escCss(group)}"]`);
     if (group && (await groupItem.count())) await jsClick(groupItem);
     await pause(500);
-    const box = pop.locator(`li[title="${color}"] input[type=checkbox]`).first();
+    const box = pop.locator(`li[title="${escCss(color)}"] input[type=checkbox]`).first();
     if (await box.count()) await box.evaluate((n) => { if (n.checked) n.click(); });
-    else await jsClick(pop.locator(`li[title="${color}"]`));
+    else await jsClick(pop.locator(`li[title="${escCss(color)}"]`));
     await pause(600);
     await cascaderConfirm();
     await pause(800);
@@ -530,7 +534,7 @@ async (page) => {
   const fillSpecRemarks = async () => {
     for (const [size, text] of Object.entries(JOB.size_remarks || {})) {
       const box = field('商品规格').locator('div[class*="style_skuValue__"]')
-        .filter({ has: p.locator('.ecom-g-cascader-picker-label', { hasText: new RegExp(`^${size}$`) }) })
+        .filter({ has: p.locator('.ecom-g-cascader-picker-label', { hasText: new RegExp(`^${escRe(size)}$`) }) })
         .locator('input[placeholder="备注"]');
       if (!(await box.count())) throw new Error(`规格行「${size}」没有备注输入框`);
       if ((await box.inputValue(quick)) !== text) {

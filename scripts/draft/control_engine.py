@@ -4,10 +4,19 @@
 不访问私有接口、不提供发布/保存动作。每步执行后由执行方重新 browser_snapshot 回读。
 """
 
+from decimal import Decimal,InvalidOperation
+
 class ControlError(ValueError): pass
 TYPES={'text','number','enum','multi_enum','material','range','attachment','sku_table'}
 STEP_TOOLS={'browser_tabs','browser_snapshot','browser_click','browser_type','browser_file_upload'}
 BLOCKED_LABELS=('发布商品','保存草稿','删除','批量发布')
+
+def _dec(value):
+ if value is None or isinstance(value,bool):raise ControlError('非法数值')
+ try:n=Decimal(str(value))
+ except (InvalidOperation,ValueError):raise ControlError('非法数值')
+ if not n.is_finite():raise ControlError('非有限数值')
+ return n
 
 
 def step(tool,args,**meta):
@@ -66,7 +75,9 @@ class Engine:
   if field.get('unit') and field['unit']!=unit:raise ControlError('单位不符')
   if field['type'] not in ('text','number','range'):raise ControlError('此控件使用对应专用处理器')
   vals=value if field['type']=='range' else [value]
-  if field['type']=='range' and (not isinstance(vals,list) or len(vals)!=2 or float(vals[0])>=float(vals[1])):raise ControlError('区间必须递增两端点')
+  if field['type']=='range':
+   if not isinstance(vals,list) or len(vals)!=2:raise ControlError('区间必须递增两端点')
+   if _dec(vals[0])>=_dec(vals[1]):raise ControlError('区间必须递增两端点')
   inputs=list(inputs or [])
   if len(inputs)!=len(vals):raise ControlError('输入框配对不唯一')
   steps=[]
@@ -77,7 +88,13 @@ class Engine:
 
  def material_percent(self,rows,parts,source_ref):
   if not self.write or not source_ref:raise ControlError('材质写入未授权/无来源')
-  if sum(float(x['percent']) for x in parts)!=100:raise ControlError('成分总和须100%')
+  if not isinstance(parts,list):raise ControlError('成分须为列表')
+  total=Decimal(0)
+  for p in parts:
+   n=_dec(p.get('percent') if isinstance(p,dict) else None)
+   if n<0 or n>100:raise ControlError('成分比例须在0-100之间')
+   total+=n
+  if total!=Decimal(100):raise ControlError('成分总和须100%')
   actions=[]
   for p in parts:
    hits=[r for r in rows if r['name']==p['name']]

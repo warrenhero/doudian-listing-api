@@ -12,7 +12,7 @@ validate_folder → bootstrap → ingest_erp → register_assets
 | next_step | 含义 | 该做什么 |
 |---|---|---|
 | `validate_folder` | 这个款还没入 Base | 从头走：`validate_folder` → `bootstrap` → `ingest_erp` … |
-| `run_vision` | 类目已定且有字段规则文件，但看图还没完成（类目未定/无规则文件时看图不适用，直接 `mark_collected`） | 补做类目 / OCR / 看图，再 `apply_defaults` → `plan_media` → `generate_title` |
+| `run_vision` | 类目已定且有字段规则文件（由实时类目属性推导并缓存），但看图还没完成（类目未定/无规则文件时看图不适用，直接 `mark_collected`） | 补做类目 / OCR / 看图，再 `apply_defaults` → `plan_media` → `generate_title` |
 | `mark_collected` | 看图已完成，还没标"收集完成" | `batch_status --mark-collected` |
 | `wait_confirm` | 收集完成，等运营在确认视图核对 | 轮询 `wait_confirm --auto-confirm-after 10`；10 秒无操作会自动置已确认 |
 | `done` | 已确认 | 直接进入 B 段，无需用户再发提示词 |
@@ -31,3 +31,5 @@ validate_folder → bootstrap → ingest_erp → register_assets
 - "看图完成"记在草稿实验流水表（流水键 = `看图完成`），`batch_status` 据此判断 `run_vision` 是否完成。
 - 图片顺序写在本地 `<款目录>/02_图片处理/01_识别/media-plan.json`，不上传。
 - `batch_status` 每次运行都会为已定类目的必填字段补 `缺失` 行（幂等，不动已有行），所以类目在收集完成之后才确定也不会漏缺项。
+
+- 类目树、类目属性、商品更新规则均由开放平台实时接口读取并缓存到本机 `~/.doudian-listing-prep/cache/`（`ANGE_CACHE_DIR` 可改）：类目树 7 天、属性/更新规则 24 小时（`ANGE_TREE_TTL` / `ANGE_LIVE_TTL` 可改）；字段规则文件为该缓存目录下 `field-rules/<cid>.json`。

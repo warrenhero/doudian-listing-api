@@ -14,7 +14,7 @@
 - 新增 `gen_field_rules.py`：按 category_id 生成 `references/prep/field-rules/<cid>.json`，共 180 份。同名不同 cid 的叶子（如童装卫衣、男装卫衣）各有一份，不串规则。
 
 **颜色归一**
-- 新增 `cli/normalize_colors.py`：把 ERP 颜色名按 `resources/config/color-alias.json`（46 条一一映射，如米白→米白色、黑→黑色、海军蓝→藏青色）映射到类目标准色；单色不做模糊匹配、不自动新建自定义颜色。
+- 新增 `cli/normalize_colors.py`：把 ERP 颜色名按 `resources/config/color-alias.json`（当前 47 条一一映射，如米白→米白色、黑→黑色、海军蓝→藏青色）映射到类目标准色；单色不做模糊匹配、不自动新建自定义颜色。
 - **双色拼接**（`黑色/杏色`、`海军蓝／象牙白`）逐段映射后拼成 `A/B`：命中类目选项直接用；未命中但类目颜色维度 `allow_custom=true` 且未 `disable_add` 时作为自定义色放行（`source=custom`，返回 `custom[]`），不阻塞流程；`disable_add=true` 的类目（如童装西装外套、女装西装外套）仍进 `pending`。
 - 类目 cid 可省略，默认读商品「类目」字段行；也可用 `--category <cid>` 显式指定。
 - `--dry-run` 只看计划；有 `pending`（未命中/缺编码/缺颜色）或写回 `failed` 时非 0 退出，停下把清单交给用户改 Base 原值后重跑。

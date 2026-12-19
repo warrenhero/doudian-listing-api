@@ -11,6 +11,14 @@ def load_intents(path: Path = INTENTS_PATH) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def intents_for(intents: dict, path: str | None) -> dict:
+    """按完整类目路径取默认值意图；重名叶子（女装/男装/童装）互不串用。"""
+    if not path:
+        return {}
+    key = " > ".join(part.strip() for part in str(path).split(">") if part.strip())
+    return intents.get(key) or {}
+
+
 def resolve_intent(spec: dict, rule: dict | None) -> dict:
     candidates = (rule or {}).get("candidates") or []
     options = spec.get("options") or []

@@ -14,9 +14,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cli._common import SOURCES, CliError, load_config, make_store, rules_for, run  # noqa: E402
+from cli._common import SOURCES, CliError, category_path_for, load_config, make_store, rules_for, run  # noqa: E402
 from core.fields import build_field_rows  # noqa: E402
-from core.intents import load_intents, resolve_intent  # noqa: E402
+from core.intents import intents_for, load_intents, resolve_intent  # noqa: E402
 
 
 ALWAYS_CONFIRM = load_config("rules-seed.json").get("always_confirm", [])
@@ -40,7 +40,7 @@ def apply(args, exec) -> dict:
     name, rules = rules_for(store, args.product)
     if rules is None:
         raise CliError(f"类目未定或缺字段规则文件（类目: {name or '待确认'}），先确定类目再套默认值")
-    intents = load_intents().get(name, {})
+    intents = intents_for(load_intents(), category_path_for(store, args.product))
     have = store.read_field_rows(args.product)
     filled = {k for k, r in have.items() if r.get("值") not in (None, "")}
 

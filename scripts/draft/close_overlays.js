@@ -1,5 +1,5 @@
 // 上传图片前的清场：关掉挡在上面的「AI 素材工具」抽屉、让残留遮罩不拦点击。
-// 用法：browser_run_code_unsafe { filename: "output/skill/doudian-draft-lab/scripts/close_overlays.js" }
+// 用法：browser_run_code_unsafe { filename: "output/skill/doudian-listing-api/scripts/draft/close_overlays.js" }
 // 返回：{closed_ai, masks, modal_roots, blockers, ai_tool}
 //   点击「批量上传规格图」「上传白底图」「上传主图」之前先跑一次；返回 blockers 为空才点。
 // 注意：只关 AI 素材工具，不点「规格图设置」抽屉的取消（取消会把已传的图一起丢掉）。

@@ -174,6 +174,55 @@ class BuildJobTest(unittest.TestCase):
         self.assertEqual(['155~175', ''], job['size_rows']['XS'])
         self.assertIn('体重区间:XS', [g['field'] for g in job['gaps']])
 
+    def test_missing_shipping_is_none_and_gap(self):
+        s = style()
+        del s['facts']['首次上新现货发货时间']
+        job = fill_plan.build_job(s, CATEGORY)
+        self.assertIsNone(job['shipping'])
+        self.assertIn('首次上新现货发货时间', [g['field'] for g in job['gaps']])
+
+    def test_explicit_zero_shipping_is_preserved_and_not_gap(self):
+        job = self.job(**{'首次上新现货发货时间': {'小时': 0}})
+        self.assertEqual('0小时', job['shipping'])
+        self.assertNotIn('首次上新现货发货时间', [g['field'] for g in job['gaps']])
+
+    def test_shipping_24_and_48_hours(self):
+        for hours in (24, 48):
+            job = self.job(**{'首次上新现货发货时间': {'小时': hours}})
+            self.assertEqual(f'{hours}小时', job['shipping'])
+            self.assertNotIn('首次上新现货发货时间', [g['field'] for g in job['gaps']])
+
+    def test_invalid_height_types_and_ranges_become_gap_without_wrong_rows(self):
+        for bad in ('155-175', ['155', '175'], [155], [175, 155], [155, 155], [0, 175], [True, 175], {'最小': 175, '最大': 155}):
+            job = self.job(身高=bad)
+            fields = [g['field'] for g in job['gaps']]
+            self.assertIn('身高:XS', fields, bad)
+            self.assertIn('身高:S', fields, bad)
+            self.assertEqual(['', '80~95'], job['size_rows']['XS'], bad)
+            self.assertEqual(['', '95~105'], job['size_rows']['S'], bad)
+
+    def test_invalid_weight_types_and_ranges_become_gap_without_remark(self):
+        bad_weights = [
+            {'XS': '80-95', 'S': {'最小': 95, '最大': 105}},
+            {'XS': [80], 'S': {'最小': 95, '最大': 105}},
+            {'XS': {'最小': 95, '最大': 80}, 'S': {'最小': 95, '最大': 105}},
+            {'XS': {'最小': 80}, 'S': {'最小': 95, '最大': 105}},
+            {'XS': {'最小': '80', '最大': '95'}, 'S': {'最小': 95, '最大': 105}},
+            {'XS': {'最小': 80, '最大': 80}, 'S': {'最小': 95, '最大': 105}},
+        ]
+        for weights in bad_weights:
+            job = self.job(体重区间=weights)
+            self.assertIn('体重区间:XS', [g['field'] for g in job['gaps']], weights)
+            self.assertEqual(['155~175', ''], job['size_rows']['XS'], weights)
+            self.assertNotIn('XS', job['size_remarks'], weights)
+            self.assertIn('S', job['size_remarks'], weights)
+
+    def test_non_dict_weight_fact_becomes_gap_not_crash(self):
+        for bad in ('bad', [80, 95], 123):
+            job = self.job(体重区间=bad)
+            self.assertIn('体重区间:XS', [g['field'] for g in job['gaps']])
+            self.assertEqual(['155~175', ''], job['size_rows']['XS'])
+
 
 class CompareTest(unittest.TestCase):
     def setUp(self):
@@ -250,6 +299,14 @@ class RenderTest(unittest.TestCase):
     def test_render_rejects_unknown_mode(self):
         with self.assertRaises(ValueError):
             fill_plan.render({}, 'save', 'x')
+
+    def test_render_substitutes_each_placeholder_once(self):
+        job = {'job_version': 2, 'style_key': '__MODE__/__URL_PART__', 'note': '__JOB__'}
+        url_part = '__JOB__/__MODE__'
+        code = fill_plan.render(job, 'read', url_part)
+        self.assertIn('const JOB = ' + json.dumps(job, ensure_ascii=False) + ';', code)
+        self.assertIn('const MODE = "read";', code)
+        self.assertIn('const URL_PART = ' + json.dumps(url_part, ensure_ascii=False) + ';', code)
 
     def test_script_never_clicks_save_or_publish(self):
         code = fill_plan.render({'job_version': 2}, 'fill', 'x')

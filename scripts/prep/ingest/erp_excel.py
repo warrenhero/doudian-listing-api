@@ -13,6 +13,10 @@ class ErpFormatError(ValueError):
     """ERP 表格缺少必需列或格式不符。"""
 
 
+MAX_ROWS = 50000
+MAX_COLUMNS = 200
+
+
 def _clean(value):
     if value is None:
         return None
@@ -53,11 +57,45 @@ def _require(index, name, role):
     return index[name]
 
 
+def _required_headers(mapping):
+    return (mapping["style_code_column"], mapping["sku"]["merchant_code"])
+
+
+def _has_headers(ws, required):
+    index = _header_index(ws)
+    return all(name in index for name in required)
+
+
+def _pick_sheet(wb, mapping):
+    """优先 active；active 缺必需列时，仅采用唯一包含全部必需列的其他工作表。"""
+    active = wb.active
+    required = _required_headers(mapping)
+    if _has_headers(active, required):
+        return active
+    candidates = [ws for ws in wb.worksheets
+                  if ws is not active and _has_headers(ws, required)]
+    if len(candidates) == 1:
+        return candidates[0]
+    if len(candidates) > 1:
+        names = "、".join(f"「{ws.title}」" for ws in candidates)
+        raise ErpFormatError(f"多个工作表都包含必需列，无法自动选择：{names}；"
+                             f"请确保包含这些表头的商品资料表唯一")
+    return active
+
+
+def _check_limits(ws):
+    if ws.max_row > MAX_ROWS or ws.max_column > MAX_COLUMNS:
+        raise ErpFormatError(
+            f"工作表「{ws.title}」过大（{ws.max_row} 行 × {ws.max_column} 列），"
+            f"超过上限 {MAX_ROWS} 行 × {MAX_COLUMNS} 列；请确认是商品资料表或拆分后重试")
+
+
 def parse_erp_workbook(path: str, mapping: dict) -> list:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         wb = openpyxl.load_workbook(path)
-    ws = wb.active
+    ws = _pick_sheet(wb, mapping)
+    _check_limits(ws)
     index = _header_index(ws)
     sku_map = mapping["sku"]
     style_col = _require(index, mapping["style_code_column"], "款式编码")

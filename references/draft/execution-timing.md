@@ -1,6 +1,6 @@
 # 阶段计时与性能诊断
 
-开始业务重跑前，在该次技术证据目录创建独立timing.jsonl，用scripts/run_timing.py start开始。不要将Skill开发/安装耗时混入单次商品生产流程；已有执行中途中增加计时，应明确旧段未埋点，不倒填。
+开始业务重跑前，在该次技术证据目录创建独立timing.jsonl，用scripts/draft/run_timing.py start开始。不要将Skill开发/安装耗时混入单次商品生产流程；已有执行中途中增加计时，应明确旧段未埋点，不倒填。
 
 按实际进入阶段调用stage：source资料读取与冻结→preflight店铺/防重→create创建与类目→attributes属性→media图片→sku售卖SKU→size_assistant全款尺码→fulfillment履约→pre_save保存前核对→save仅保存→reopen_verify列表重开核对→base_writeback结果回写。允许实际顺序变化，返回某阶段再记stage同名，报告合并时累计，不隐藏回访。
 

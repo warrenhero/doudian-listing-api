@@ -247,6 +247,55 @@ class ApplyTest(unittest.TestCase):
         with self.assertRaises(BaseError):
             apply_changes(runner, "bas", bad)
 
+    def test_view_commands_use_real_view_id_not_name(self):
+        fake, runner = make()
+        apply_changes(runner, "bas", plan_schema_changes(BP, {}))
+        extra = {"name": "筛选测试视图", "type": "grid",
+                 "filter": {"logic": "and", "conditions": [["状态", "==", "缺"]]},
+                 "group": BP["views"][0]["group"],
+                 "visible_fields": ["款", "字段名", "值"]}
+        apply_changes(runner, "bas", [{"op": "create_view", "table": tname("fields"), "view": extra}])
+        ids = set()
+        for cmd in ("+view-set-filter", "+view-set-group", "+view-set-visible-fields"):
+            calls = fake.calls(cmd)
+            self.assertTrue(calls, cmd)
+            for c in calls:
+                vid = c[c.index("--view-id") + 1]
+                self.assertTrue(vid.startswith("vew_"), f"{cmd} 用了视图名称: {vid}")
+                ids.add(vid)
+        self.assertEqual(ids, {"vew_" + BP["views"][0]["name"], "vew_筛选测试视图"})
+
+    def test_create_view_falls_back_to_view_list_for_real_id(self):
+        class NoIdCreateLark(FakeLark):
+            def _view_create(self, flags):
+                super()._view_create(flags)
+                return {}
+
+        fake = NoIdCreateLark()
+        runner = LarkRunner(exec=fake)
+        apply_changes(runner, "bas", plan_schema_changes(BP, {}))
+        self.assertTrue(fake.calls("+view-list"))
+        for cmd in ("+view-set-group", "+view-set-visible-fields"):
+            for c in fake.calls(cmd):
+                self.assertEqual(c[c.index("--view-id") + 1], "vew_" + BP["views"][0]["name"])
+
+    def test_create_view_raises_clear_error_when_id_not_found(self):
+        class LostViewLark(FakeLark):
+            def _view_create(self, flags):
+                return {}
+
+        runner = LarkRunner(exec=LostViewLark())
+        with self.assertRaisesRegex(ValueError, "view id"):
+            apply_changes(runner, "bas", plan_schema_changes(BP, {}))
+
+    def test_view_commands_reject_bare_view_name(self):
+        fake, runner = make()
+        apply_changes(runner, "bas", plan_schema_changes(BP, {}))
+        with self.assertRaises(BaseError):
+            runner.run(["base", "+view-set-group", "--base-token", "bas",
+                        "--table-id", tname("fields"), "--view-id", BP["views"][0]["name"],
+                        "--json", json.dumps({"group_config": []})])
+
     def test_apply_rejects_unknown_op(self):
         _, runner = make()
         with self.assertRaises(ValueError):

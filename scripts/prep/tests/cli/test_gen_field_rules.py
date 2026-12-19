@@ -90,28 +90,36 @@ class FakeStore:
         return {"类目": {"值": "12"}}
 
 
+class FakeCatalog:
+    def __init__(self):
+        self.calls = []
+
+    def path_for(self, cid):
+        return "服装 > 女装 > 夹克"
+
+    def rules(self, cid, path=None):
+        self.calls.append(("rules", cid, path))
+        return {"category": "夹克", "rules_version": "live-1", "fields": []}
+
+    def rules_file(self, cid, path=None):
+        self.calls.append(("rules_file", cid, path))
+        return f"/cache/field-rules/{cid}.json"
+
+
 class RulesLookupTest(unittest.TestCase):
-    def _lookup(self, out):
+    def _lookup(self):
         from unittest.mock import patch
         import cli._common as common
-        with patch.object(common, "FIELD_RULES", out), \
-             patch.object(common, "category_path", return_value="服装 > 女装 > 夹克"):
-            return common.rules_for(FakeStore(), "rid"), common.rules_file_for(FakeStore(), "rid")
+        catalog = FakeCatalog()
+        with patch.object(common.live_catalog, "get_catalog", return_value=catalog):
+            return (common.rules_for(FakeStore(), "rid"), common.rules_file_for(FakeStore(), "rid"),
+                    catalog)
 
-    def test_cid_rule_used_when_no_leaf_file(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)
-            (out / "12.json").write_text('{"fields": []}', encoding="utf-8")
-            (name, rules), path = self._lookup(out)
-            self.assertEqual(name, "夹克")
-            self.assertIsNotNone(rules)
-            self.assertEqual(path, "references/prep/field-rules/12.json")
-
-    def test_cid_file_wins_over_leaf_file(self):
-        # 同名叶子的取值差异只在 cid 里，查找必须 cid 优先；叶子文件仅作清单外兜底
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)
-            (out / "12.json").write_text('{"fields": []}', encoding="utf-8")
-            (out / "夹克.json").write_text('{"fields": []}', encoding="utf-8")
-            (name, rules), path = self._lookup(out)
-            self.assertEqual(path, "references/prep/field-rules/12.json")
+    def test_rules_come_from_live_catalog_and_append_manual_required(self):
+        (name, rules), path, catalog = self._lookup()
+        self.assertEqual(name, "夹克")
+        self.assertEqual(rules["rules_version"], "live-1")
+        self.assertIn("包邮", [f["key"] for f in rules["fields"]])
+        self.assertEqual(path, "/cache/field-rules/12.json")
+        self.assertIn(("rules", "12", "服装 > 女装 > 夹克"), catalog.calls)
+        self.assertIn(("rules_file", "12", "服装 > 女装 > 夹克"), catalog.calls)

@@ -5,10 +5,6 @@ import unittest
 
 from ingest.folder import FolderReport, validate_folder
 
-SKILL_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-REPO_ROOT = os.path.abspath(os.path.join(SKILL_ROOT, "..", "..", ".."))
-SAMPLE = os.path.join(REPO_ROOT, "docs", "客户资料", "20261130", "test", "wt26101392")
-
 CODE = "wt26101392"
 
 
@@ -93,6 +89,23 @@ class ValidateFolderTest(FolderCase):
         for sizes in (("S", "M", "L"), ("XS", "S", "M", "XL"), ("均码",)):
             r = self.run_validate([style(sizes=sizes)])
             self.assertTrue(r.ok, (sizes, r.blocks))
+
+    def test_same_size_across_colors_is_not_a_duplicate(self):
+        self.full()
+        multi = style()
+        multi["skus"] = [{"merchant_code": f"{c}{s}", "color": c, "size": s}
+                         for c in ("黑", "白") for s in ("S", "M")]
+        r = self.run_validate([multi])
+        self.assertTrue(r.ok, r.blocks)
+        self.assertFalse(any("重复" in w for w in r.warnings))
+
+    def test_duplicate_size_within_same_color_warns(self):
+        self.full()
+        dup = style()
+        dup["skus"].append({"merchant_code": "dup01", "color": "黑", "size": "s"})
+        r = self.run_validate([dup])
+        self.assertTrue(r.ok, r.blocks)
+        self.assertTrue(any("重复" in w for w in r.warnings))
 
     def test_no_size_rows_blocks(self):
         self.full()
@@ -257,6 +270,51 @@ class NewLayoutTest(FolderCase):
         self.assertEqual(r.images["主图"], ["03_成图/主图_1比1/01_主图.jpg"])
         self.assertEqual(r.images["主图3x4"], ["03_成图/主图_竖版/01_主图.jpg"])
 
+    def test_final_dir_outside_root_or_absolute_is_rejected(self):
+        self.base()
+        self.touch("00_说明/整理规则.json")
+        rel = "00_说明/整理规则.json"
+        outside = os.path.join(self._tmp.name, "outside")
+        os.makedirs(outside)
+        with open(os.path.join(outside, "01_主图.jpg"), "wb") as f:
+            f.write(b"x")
+        with open(os.path.join(self.root, *rel.split("/")), "w", encoding="utf-8") as f:
+            json.dump({"targets": [
+                {"id": "main", "final_dir": "../outside"},
+                {"id": "main_3_4", "final_dir": outside},
+            ]}, f, ensure_ascii=False)
+        self.touch("03_成图/主图/01_主图.jpg")
+        r = self.run_validate()
+        self.assertEqual(r.images["主图"], ["03_成图/主图/01_主图.jpg"])
+        self.assertEqual(r.images["主图3x4"], [])
+        self.assertEqual(sum("final_dir" in w for w in r.warnings), 2)
+
+    def test_final_dir_symlink_escape_is_rejected(self):
+        self.base()
+        rel = "00_说明/整理规则.json"
+        self.touch(rel)
+        outside = os.path.join(self._tmp.name, "outside-link-target")
+        os.makedirs(outside, exist_ok=True)
+        with open(os.path.join(outside, "01_主图.jpg"), "wb") as f:
+            f.write(b"x")
+        link_dir = os.path.join(self.root, "03_成图")
+        os.makedirs(link_dir, exist_ok=True)
+        link = os.path.join(link_dir, "link_out")
+        if os.name == "nt":
+            import subprocess
+            proc = subprocess.run(["cmd", "/c", "mklink", "/J", link, outside],
+                                  capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+        else:
+            os.symlink(outside, link, target_is_directory=True)
+        with open(os.path.join(self.root, *rel.split("/")), "w", encoding="utf-8") as f:
+            json.dump({"targets": [{"id": "main", "final_dir": "03_成图/link_out"}]}, f,
+                      ensure_ascii=False)
+        self.touch("03_成图/主图/01_主图.jpg")
+        r = self.run_validate()
+        self.assertEqual(r.images["主图"], ["03_成图/主图/01_主图.jpg"])
+        self.assertTrue(any("final_dir" in w for w in r.warnings))
+
     def test_broken_rules_json_falls_back_to_defaults(self):
         self.base()
         rel = "00_说明/整理规则.json"
@@ -356,15 +414,32 @@ class NewLayoutTest(FolderCase):
         self.assertTrue(any("sub" in w for w in r.warnings))
 
 
-class RealSampleTest(unittest.TestCase):
-    @unittest.skipUnless(os.path.isdir(SAMPLE), "样例目录不存在")
-    def test_real_sample_folder(self):
-        r = validate_folder(SAMPLE)
-        self.assertTrue(r.ok, r.blocks)
-        self.assertEqual(len(r.images["细节图"]), 6)
-        self.assertEqual(len(r.images["水洗标"]), 1)
-        self.assertEqual(len(r.images["主图"]), 1)
-        self.assertEqual(len(r.images["模特尺码图"]), 1)
+class SyntheticSampleTest(unittest.TestCase):
+    """不依赖仓库外真实样例：用同结构的合成款目录跑完整校验。"""
+
+    def test_synthetic_sample_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = os.path.join(tmp, CODE)
+            os.makedirs(os.path.join(root, "01_原始资料"))
+
+            def touch(rel):
+                p = os.path.join(root, *rel.split("/"))
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, "wb") as f:
+                    f.write(b"x")
+
+            touch("01_原始资料/erp.xlsx")
+            touch("03_成图/主图/01_主图.jpg")
+            touch("03_成图/模特尺码图/尺码图.jpg")
+            touch("03_成图/水洗标/01_水洗标.jpg")
+            for i in range(6):
+                touch(f"03_成图/细节图/0{i + 1}_细节图.jpg")
+            r = validate_folder(root, erp_parse=fake_parse([style()]), mapping={})
+            self.assertTrue(r.ok, r.blocks)
+            self.assertEqual(len(r.images["细节图"]), 6)
+            self.assertEqual(len(r.images["水洗标"]), 1)
+            self.assertEqual(len(r.images["主图"]), 1)
+            self.assertEqual(len(r.images["模特尺码图"]), 1)
 
 
 class ErpStyleCodeTest(unittest.TestCase):

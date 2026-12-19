@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Turn confirmed Base facts + a captured category dictionary into one Playwright batch job, and compare the readback.
+"""Turn confirmed Base facts + live category rules into job v2, render the Playwright fill script, and compare readback.
 
 Offline only. The browser part is doudian_fill.js, run through the Playwright MCP.
 """
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 
@@ -121,27 +122,65 @@ def build_job(style, category):
                      'price': facts.get('草稿价', ''), 'stock': facts.get('初始库存', '')})
     skus.sort(key=lambda s: (colors.index(s['color']), size_sort_key(s['size'])))
 
-    height = facts.get('身高')
-    weights = facts.get('体重区间') or {}
+    def range_pair(value):
+        """Return [low, high] for a positive, increasing numeric two-end range; None when malformed."""
+        if isinstance(value, dict):
+            low, high = value.get('最小'), value.get('最大')
+        elif isinstance(value, (list, tuple)) and len(value) == 2:
+            low, high = value
+        else:
+            return None
+        nums = []
+        for item in (low, high):
+            if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item):
+                return None
+            if item <= 0:
+                return None
+            nums.append(item)
+        return nums if nums[0] < nums[1] else None
+
+    height_raw = facts.get('身高')
+    height = range_pair(height_raw)
+    weights_raw = facts.get('体重区间')
+    weights = weights_raw if isinstance(weights_raw, dict) else {}
     size_rows, size_remarks = {}, {}
     for size in dict.fromkeys(sku['size'] for sku in skus):
-        weight = weights.get(size)
-        if not weight:
-            gap(f'体重区间:{size}', '本款售卖尺码缺体重来源')
-        if not height:
-            gap(f'身高:{size}', '缺身高来源')
+        weight_raw = weights.get(size) if weights else None
+        weight = range_pair(weight_raw) if weight_raw is not None else None
+        if weight is None:
+            if weight_raw is not None:
+                gap(f'体重区间:{size}', '体重区间不是有效的递增数值区间')
+            elif weights_raw is not None and not isinstance(weights_raw, dict):
+                gap(f'体重区间:{size}', '体重区间不是按尺码映射的结构')
+            else:
+                gap(f'体重区间:{size}', '本款售卖尺码缺体重来源')
+        if height is None:
+            if height_raw is not None:
+                gap(f'身高:{size}', '身高不是有效的递增数值区间')
+            else:
+                gap(f'身高:{size}', '缺身高来源')
         if weight:
-            size_remarks[size] = f"{weight['最小']}-{weight['最大']}斤 {REMARK_TEMPLATE}"
+            size_remarks[size] = f'{weight[0]}-{weight[1]}斤 {REMARK_TEMPLATE}'
         size_rows[size] = [f'{height[0]}~{height[1]}' if height else '',
-                           f"{weight['最小']}~{weight['最大']}" if weight else '']
+                           f'{weight[0]}~{weight[1]}' if weight else '']
 
-    hours = (facts.get('首次上新现货发货时间') or {}).get('小时')
+    shipping_raw = facts.get('首次上新现货发货时间')
+    hours = shipping_raw.get('小时') if isinstance(shipping_raw, dict) else None
+    if hours in (None, ''):
+        gap('首次上新现货发货时间', '缺现货发货时间来源')
+        shipping = None
+    elif isinstance(hours, bool) or not isinstance(hours, (int, float)) or not math.isfinite(hours) \
+            or not float(hours).is_integer() or hours < 0:
+        gap('首次上新现货发货时间', f'现货发货时间不是非负整数小时：{hours!r}')
+        shipping = None
+    else:
+        shipping = f'{int(hours)}小时'
     return {'job_version': 2, 'style_key': style['style_key'], 'colors': colors, 'color_groups': color_groups,
             'color_group_map': groups, 'custom_colors': custom_colors,
             'spec_dims': {'color': dims['color']['name'], 'size': dims['size']['name']},
             'material': material, 'fields': fields,
             'clear': clear, 'skus': skus, 'size_rows': size_rows, 'size_remarks': size_remarks,
-            'shipping': f'{hours}小时' if hours else '', 'images': {'main': [], 'detail': []},
+            'shipping': shipping, 'images': {'main': [], 'detail': []},
             'fulfillment': {'stock_count': '付款减库存', 'status': '下架'}, 'gaps': gaps}
 
 
@@ -227,9 +266,8 @@ def render(job, mode, url_part):
         raise ValueError('旧版 job，请重新 build')
     args = {'__JOB__': job, '__MODE__': mode, '__URL_PART__': url_part}
     code = JS_TEMPLATE.read_text(encoding='utf-8')
-    for placeholder, value in args.items():
-        code = code.replace(placeholder, json.dumps(value, ensure_ascii=False))
-    return code
+    mapping = {placeholder: json.dumps(value, ensure_ascii=False) for placeholder, value in args.items()}
+    return re.sub(r'__JOB__|__MODE__|__URL_PART__', lambda match: mapping[match.group(0)], code)
 
 
 def _load(path):

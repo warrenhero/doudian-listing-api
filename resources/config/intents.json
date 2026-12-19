@@ -1,5 +1,5 @@
 {
-  "卫衣": {
+  "服装 > 女装 > 卫衣": {
     "品牌": {
       "intent": "ANGE QUYANG",
       "candidates": [
@@ -65,7 +65,7 @@
       "direct": true
     }
   },
-  "半身裙": {
+  "服装 > 女装 > 半身裙": {
     "风格": {
       "intent": "休闲风",
       "candidates": [
@@ -113,7 +113,7 @@
       "direct": true
     }
   },
-  "针织衫": {
+  "服装 > 女装 > 针织衫/毛衣/羊毛衫": {
     "品牌": {
       "intent": "ANGE QUYANG",
       "candidates": [

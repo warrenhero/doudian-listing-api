@@ -89,12 +89,23 @@ class FieldFingerprintTest(unittest.TestCase):
         self.assertNotEqual(a, ff.field_fingerprint(spec2))
 
     def test_real_rule_files_self_match(self):
-        for f in (HERE.parent / 'references' / 'field-rules').glob('*.json'):
-            spec = json.loads(f.read_text(encoding='utf-8'))
-            pg = [{'label': x['label'],
-                   'type': 'multi' if x.get('multi') else ('single' if x['type'] == 'select' else x['type']),
-                   'required': x['required'], 'options': x.get('options', [])} for x in spec['fields']]
-            self.assertTrue(ff.compare_page(pg, spec)['match'], f.name)
+        skill_root = HERE.parents[1]
+        rule_dirs = [skill_root / 'references' / 'draft' / 'field-rules',
+                     skill_root / 'references' / 'prep' / 'field-rules']
+        found = 0
+        for rule_dir in rule_dirs:
+            if not rule_dir.is_dir():
+                continue
+            files = sorted(rule_dir.glob('*.json'))
+            if files:
+                found += len(files)
+            for f in files:
+                spec = json.loads(f.read_text(encoding='utf-8'))
+                pg = [{'label': x['label'],
+                       'type': 'multi' if x.get('multi') else ('single' if x['type'] == 'select' else x['type']),
+                       'required': x['required'], 'options': x.get('options', [])} for x in spec['fields']]
+                self.assertTrue(ff.compare_page(pg, spec)['match'], f.name)
+        self.assertGreater(found, 0)
 
 
 if __name__ == '__main__':

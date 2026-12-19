@@ -3,7 +3,7 @@
 > **已停用（2026-12-01）：本文档只用于离线计划和新控件调研，不得用于正常商品填写。**
 > 正常填写只走 `SKILL.md` 第 4 节的批量脚本（一次 `browser_run_code_unsafe`）。若看到本文档就按「每字段点击 + 每步整页快照」执行，单个商品会退化成 60–80 次工具往返，实测 20 分钟以上。
 
-浏览器由豆包调用 **`playwright-browser-automation`** 技能（Playwright MCP）执行。`scripts/control_engine.py` 不启动浏览器、不接触页面，只把现场观察校验成动作序列；默认 `write=False`。它不访问账号状态/私有接口，也不产出发布/保存/删除动作。
+浏览器由豆包调用 **`playwright-browser-automation`** 技能（Playwright MCP）执行。`scripts/draft/control_engine.py` 不启动浏览器、不接触页面，只把现场观察校验成动作序列；默认 `write=False`。它不访问账号状态/私有接口，也不产出发布/保存/删除动作。
 
 1. `Engine.attach(target, tabs, page)`：用 `browser_tabs` 与 `browser_snapshot` 的真实结果核唯一标签、URL 与店名；写模式须 `target.new_or_authorized_draft=true`。返回的动作序列先 `browser_tabs` 选中，再 `browser_snapshot`。
 2. `Engine.discover(rows)`：把当前快照里提取的字段行（`label/text/selected/types/class/ref`）整理成 `{label,type,ref,...}`。ref 与容器只属于当前页面，不存成永久字段身份。

@@ -121,6 +121,52 @@ class MediaPlanTest(unittest.TestCase):
         self.assertEqual(len(plan["main"]), 5)
         self.assertEqual(_paths(plan["main"])[-1], "细节图/d1.jpg")
 
+    def test_care_uses_fallback_roots_and_reports_missing_items(self):
+        common = self.root / "common" / "养护图"
+        shared_care = self.root / "shared" / "养护图"
+        common.mkdir(parents=True)
+        shared_care.mkdir(parents=True)
+        cover, wool = "1 养护图 首页.jpg", "羊毛养护图.jpg"
+        (common / cover).write_bytes(b"x")
+        (shared_care / wool).write_bytes(b"x")
+        plan = plan_media(self.images, [cover, wool], self.shared,
+                          care_roots=[common, shared_care])
+        self.assertEqual(_paths(plan["care"]), [str(common / cover), str(shared_care / wool)])
+        self.assertEqual(plan["skipped"], [])
+
+    def test_care_partial_missing_records_the_missing_file(self):
+        common = self.root / "common" / "养护图"
+        shared_care = self.root / "shared" / "养护图"
+        common.mkdir(parents=True)
+        shared_care.mkdir(parents=True)
+        cover, wool = "1 养护图 首页.jpg", "羊毛养护图.jpg"
+        (shared_care / wool).write_bytes(b"x")
+        plan = plan_media(self.images, [cover, wool], self.shared,
+                          care_roots=[common, shared_care])
+        self.assertEqual(_paths(plan["care"]), [str(shared_care / wool)])
+        self.assertEqual(plan["skipped"], [f"养护图:{cover}"])
+
+    def test_care_missing_in_both_roots_is_skipped_not_substituted(self):
+        common = self.root / "common" / "养护图"
+        shared_care = self.root / "shared" / "养护图"
+        common.mkdir(parents=True)
+        shared_care.mkdir(parents=True)
+        (common / "其他养护图.jpg").write_bytes(b"x")
+        cover, wool = "1 养护图 首页.jpg", "羊毛养护图.jpg"
+        plan = plan_media(self.images, [cover, wool], self.shared,
+                          care_roots=[common, shared_care])
+        self.assertEqual(plan["care"], [])
+        self.assertEqual(plan["skipped"], [f"养护图:{cover}", f"养护图:{wool}"])
+
+    def test_care_root_compat_single_dir(self):
+        root = self.root / "养护图"
+        root.mkdir()
+        (root / "羊毛养护图.jpg").write_bytes(b"x")
+        plan = plan_media(self.images, ["羊毛养护图.jpg", "羽绒养护图.jpg"], self.shared,
+                          care_root=root)
+        self.assertEqual(_paths(plan["care"]), [str(root / "羊毛养护图.jpg")])
+        self.assertEqual(plan["skipped"], ["养护图:羽绒养护图.jpg"])
+
 
 class SpecByColorTest(unittest.TestCase):
     def test_spec_image_matches_each_color(self):

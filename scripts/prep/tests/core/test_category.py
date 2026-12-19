@@ -1,12 +1,14 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
-from core.category import candidates_for, pick_category
+from core import live_catalog
+from core.category import pick_category
 from core.merge import merge_cell
+from tests.fake_doudian import FakeDoudian
 
 CONFIG = Path(__file__).resolve().parents[4] / "resources" / "config"
-INDEX = json.loads((CONFIG / "categories_index.json").read_text(encoding="utf-8"))
 HINTS = json.loads((CONFIG / "category-hints.json").read_text(encoding="utf-8"))
 SOURCES = ["人工", "ERP", "水洗标OCR", "看图", "默认值"]
 
@@ -16,24 +18,34 @@ def cands(*cids):
 
 
 class CandidatesTest(unittest.TestCase):
-    def test_hint_cids_exist_in_index(self):
-        ids = {e["category_id"] for e in INDEX}
-        for key, cids in HINTS.items():
-            for cid in cids:
-                self.assertIn(cid, ids, key)
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.catalog = live_catalog.LiveCatalog(
+            cli=FakeDoudian(), cache_dir=Path(self.tmp.name) / "cache")
 
-    def test_full_path_matches_index(self):
-        r = candidates_for("服装 > 女装 > 半身裙", HINTS, INDEX)
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_hint_paths_resolve_through_live_tree(self):
+        for key, paths in HINTS.items():
+            self.assertIsInstance(paths, list, key)
+            self.assertTrue(all(isinstance(p, str) and " > " in p for p in paths), key)
+            got = self.catalog.candidates_for(key, HINTS)
+            self.assertTrue(got, key)
+            self.assertTrue(all(c["path"].startswith("服装 > ") for c in got), key)
+
+    def test_full_path_matches_live_tree(self):
+        r = self.catalog.candidates_for("服装 > 女装 > 半身裙", HINTS)
         self.assertEqual(r, [{"cid": 1000003347, "path": "服装 > 女装 > 半身裙"}])
 
     def test_coarse_category_gives_candidates(self):
-        r = candidates_for("外套", HINTS, INDEX)
+        r = self.catalog.candidates_for("外套", HINTS)
         self.assertIn(1000003351, [c["cid"] for c in r])
         self.assertTrue(all(c["path"].startswith("服装 > 女装") for c in r))
 
     def test_unknown_gives_empty(self):
-        self.assertEqual(candidates_for("鞋", HINTS, INDEX), [])
-        self.assertEqual(candidates_for("服装 > 女装 > 不存在", HINTS, INDEX), [])
+        self.assertEqual(self.catalog.candidates_for("鞋", HINTS), [])
+        self.assertEqual(self.catalog.candidates_for("服装 > 女装 > 不存在", HINTS), [])
 
 
 class PickTest(unittest.TestCase):
@@ -43,7 +55,7 @@ class PickTest(unittest.TestCase):
         self.assertTrue(r["needs_confirm"])
 
     def test_full_path_source_erp(self):
-        c = candidates_for("服装 > 女装 > 半身裙", HINTS, INDEX)
+        c = [{"cid": 1000003347, "path": "服装 > 女装 > 半身裙"}]
         r = pick_category(c, None, 0.8, source="ERP")
         self.assertEqual((r["value"], r["source"]), (1000003347, "ERP"))
 

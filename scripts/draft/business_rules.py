@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline expansion of an explicitly accepted customer business profile; no writes/network."""
 import argparse,copy,hashlib,json,re
+from decimal import Decimal,InvalidOperation
 from pathlib import Path
 
 PROFILE=Path(__file__).resolve().parents[2]/'references/draft/ange-business-profile.json'
@@ -21,6 +22,20 @@ def weight_range(text):
  lo,hi=float(m[1]),float(m[2])
  if lo<=0 or hi<lo:raise RuleError('体重区间非法')
  return [int(x) if x.is_integer() else x for x in (lo,hi)]
+
+def height_exception(obj):
+ if not isinstance(obj,dict) or not obj.get('source_ref'):raise RuleError('本款身高例外缺来源')
+ if obj.get('unit')!='cm':raise RuleError('本款身高例外单位必须为cm')
+ vals=obj.get('value')
+ if not isinstance(vals,list) or len(vals)!=2:raise RuleError('本款身高例外必须完整区间')
+ nums=[]
+ for x in vals:
+  if isinstance(x,bool):raise RuleError('本款身高例外数值非法')
+  try:n=Decimal(str(x))
+  except (InvalidOperation,ValueError):raise RuleError('本款身高例外数值非法')
+  if not n.is_finite():raise RuleError('本款身高例外数值非法')
+  nums.append(n)
+ if nums[0]>=nums[1]:raise RuleError('本款身高例外区间必须递增')
 
 def apply(data,profile=None):
  profile=profile or data.get('customer_profile')
@@ -62,7 +77,7 @@ def apply(data,profile=None):
    row['size_remark']=profile_fact(f'{wr[0]}-{wr[1]}斤 '+profile['size']['remark'],None,origin,v)
   else:gaps.append({'field':'推荐体重','spec':spec,'reason':'本款源表与已确认模板均缺，主动询问'})
   if row.get('height_range'):
-   if not isinstance(row['height_range'],dict) or not row['height_range'].get('source_ref'):raise RuleError('本款身高例外缺来源')
+   height_exception(row['height_range'])
   elif consent.get('height_template_confirmed') is True:
    row['height_range']=profile_fact(profile['size']['height_range_cm'],'cm',origin,v)
   else:gaps.append({'field':'尺码助手身高','spec':spec,'reason':'待确认155-175cm模板或本款例外'})
@@ -77,7 +92,7 @@ def apply(data,profile=None):
 
 def main():
  a=argparse.ArgumentParser();a.add_argument('--input',required=True);a.add_argument('--output',required=True);p=a.parse_args()
- out=apply(json.loads(Path(p.input).read_text()))
+ out=apply(json.loads(Path(p.input).read_text(encoding='utf-8')))
  with Path(p.output).open('x',encoding='utf-8') as f:json.dump(out,f,ensure_ascii=False,indent=2)
  print('business rules prepared offline; no webpage or Base writes')
 if __name__=='__main__':main()

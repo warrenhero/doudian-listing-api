@@ -17,12 +17,26 @@ from PIL import Image
 
 # 主图/白底图/规格图：平台按 1:1 展示；主图3:4 按 3:4 展示。比例偏差超过 1% 视为不合规。
 RATIO_TOLERANCE = 0.01
-# 商详图：宽度 620–1290，高度 ≤2000，单张 <5MB。
+# 商详图：宽度 620–1290，高度 ≤2000。
 DETAIL_WIDTH = (620, 1290)
 DETAIL_MAX_HEIGHT = 2000
-DETAIL_MAX_BYTES = 5 * 1024 * 1024
+# 素材中心单图上传限制（/material/uploadImageSync 文档：单张 < 3MiB），所有上转图片统一受此约束。
+MATERIAL_MAX_BYTES = 3 * 1024 * 1024
 SQUARE_ROLES = ('main', 'white_bg', 'wash_label')
 RATIO_ROLES = {'main_3_4': (3, 4), 'detail_3_4': (3, 4), 'model_size_3_4': (3, 4)}
+
+
+def _format_mib(size):
+    text = f'{size / (1024 * 1024):.2f}'.rstrip('0').rstrip('.')
+    return f'{text or "0"}MiB'
+
+
+def _check_size(path, role):
+    size = path.stat().st_size
+    if size >= MATERIAL_MAX_BYTES:
+        return [{'role': role, 'path': str(path),
+                 'issue': f'文件 {_format_mib(size)} 不满足素材中心单张 <3MiB 上限'}]
+    return []
 
 
 def _check_ratio(path, role, want):
@@ -38,7 +52,6 @@ def _check_ratio(path, role, want):
 
 
 def _check_detail(path):
-    size = path.stat().st_size
     with Image.open(path) as im:
         w, h = im.size
     issues = []
@@ -46,8 +59,6 @@ def _check_detail(path):
         issues.append(f'宽度 {w} 不在 {DETAIL_WIDTH[0]}–{DETAIL_WIDTH[1]}')
     if h > DETAIL_MAX_HEIGHT:
         issues.append(f'高度 {h} 超过 {DETAIL_MAX_HEIGHT}')
-    if size >= DETAIL_MAX_BYTES:
-        issues.append(f'文件 {round(size / 1024 / 1024, 2)}MB 超过 5MB')
     return issues
 
 
@@ -73,6 +84,7 @@ def check(job):
                     found = [{'role': role, 'path': raw, 'issue': x} for x in _check_detail(path)]
                 else:
                     found = []
+                found = found + _check_size(path, role)
             except Exception as e:  # 损坏的图片也当作不合规，别让上传环节才发现
                 found = [{'role': role, 'path': raw, 'issue': f'打不开：{e}'}]
             issues.extend(found)
@@ -87,6 +99,7 @@ def check(job):
             checked += 1
             try:
                 issues.extend(_check_ratio(path, f'spec:{color}', (1, 1)))
+                issues.extend(_check_size(path, f'spec:{color}'))
             except Exception as e:
                 issues.append({'role': f'spec:{color}', 'path': raw, 'issue': f'打不开：{e}'})
         issues.extend({'role': 'spec', 'path': '', 'issue': f'规格图缺 {color}'}

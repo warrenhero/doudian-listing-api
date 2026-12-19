@@ -18,9 +18,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cli._common import CliError, make_store, run  # noqa: E402
+from core import live_catalog  # noqa: E402
 
 SKILL_ROOT = Path(__file__).resolve().parents[3]
-CATEGORY_DIR = SKILL_ROOT / "references" / "draft" / "categories"
 ALIAS_FILE = SKILL_ROOT / "resources" / "config" / "color-alias.json"
 COMBO_SEP = re.compile(r"\s*[/／]\s*")
 COMBO_MAX_LEN = 64  # 平台规格值长度上限 spec_value_len_limit
@@ -91,30 +91,11 @@ def apply_color_changes(store, product_rid: str, plan: dict) -> dict:
     return {"changed": changed, "failed": failed}
 
 
-def color_capability(category: dict) -> dict:
-    dim = next((d for d in (category.get("spec") or {}).get("dimensions") or []
-                if "颜色" in d.get("name", "")), None)
-    if not dim:
-        raise ValueError(f"类目 {category.get('category_id', '')} 没有颜色维度")
-    limits = (category.get("spec") or {}).get("limits") or {}
-    return {"options": {v["name"] for v in dim.get("values") or []},
-            "allow_custom": bool(dim.get("allow_custom")),
-            "disable_add": bool(limits.get("disable_add"))}
-
-
-def category_color_options(category_id: str) -> set[str]:
-    path = CATEGORY_DIR / f"{category_id}.json"
-    if not path.is_file():
-        raise FileNotFoundError(f"类目字典不存在：{path}")
-    category = json.loads(path.read_text(encoding="utf-8"))
-    return color_capability(category)["options"]
-
-
 def category_color_capability(category_id: str) -> dict:
-    path = CATEGORY_DIR / f"{category_id}.json"
-    if not path.is_file():
-        raise FileNotFoundError(f"类目字典不存在：{path}")
-    return color_capability(json.loads(path.read_text(encoding="utf-8")))
+    try:
+        return live_catalog.get_catalog().color_capability(category_id)
+    except live_catalog.LiveError as exc:
+        raise CliError(str(exc)) from exc
 
 
 def resolve_category_id(given: str | None, store, product_rid: str) -> str:

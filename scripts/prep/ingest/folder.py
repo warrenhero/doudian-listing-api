@@ -12,6 +12,7 @@ import json
 import os
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from ingest.erp_excel import parse_erp_workbook
 
@@ -173,6 +174,20 @@ def _load_mapping():
         return json.load(f)
 
 
+def _safe_final_dir(root_real: Path, final_dir) -> str | None:
+    """final_dir 必须是款目录内的相对路径（拒绝绝对路径、`..` 与符号链接越界）。"""
+    if not isinstance(final_dir, str) or not final_dir.strip():
+        return None
+    if os.path.isabs(final_dir):
+        return None
+    try:
+        target = (root_real / final_dir).resolve()
+        target.relative_to(root_real)
+    except (OSError, ValueError):
+        return None
+    return final_dir.replace("\\", "/")
+
+
 def _final_dirs(root, warnings):
     """成图目录映射 {用途: 相对目录}：读款目录 00_说明/整理规则.json 的 targets[].final_dir，
     缺文件或某项缺 final_dir 时回退内置 `03_成图/<用途>`。"""
@@ -186,10 +201,19 @@ def _final_dirs(root, warnings):
     except (OSError, ValueError) as exc:
         warnings.append(f"{RULES_FILE} 解析失败，按内置目录读取: {exc}")
         return dirs
+    root_real = Path(root).resolve()
     for item in data.get("targets") or []:
+        if not isinstance(item, dict):
+            continue
         use, final_dir = TARGET_USES.get(item.get("id")), item.get("final_dir")
-        if use and final_dir:
-            dirs[use] = final_dir
+        if not use or not final_dir:
+            continue
+        safe = _safe_final_dir(root_real, final_dir)
+        if safe is None:
+            warnings.append(f"{RULES_FILE} 中 {item.get('id')} 的 final_dir「{final_dir}」越界或不在款目录内，"
+                            f"改用默认目录 {dirs[use]}")
+            continue
+        dirs[use] = safe
     return dirs
 
 
@@ -309,8 +333,18 @@ def validate_folder(root: str, erp_parse=parse_erp_workbook, mapping: dict | Non
         sizes = [str(s["size"]).strip().upper() for s in style["skus"] if str(s["size"]).strip()]
         if not sizes:
             blocks.append("ERP 未解析到售卖尺码，无法生成 SKU")
-        elif len(sizes) != len(set(sizes)):
-            warnings.append(f"ERP 尺码有重复项（{','.join(sizes)}），以 SKU 行商品编码为准")
+        else:
+            seen, dups = set(), []
+            for sku in style["skus"]:
+                size = str(sku["size"]).strip().upper()
+                if not size:
+                    continue
+                key = (str(sku.get("color") or "").strip(), size)
+                if key in seen:
+                    dups.append(size)
+                seen.add(key)
+            if dups:
+                warnings.append(f"ERP 尺码有重复项（同色重复：{','.join(dups)}），以 SKU 行商品编码为准")
         if not images["主图"]:
             if style["image_refs"]:
                 warnings.append("主图无图，使用 ERP 图片")

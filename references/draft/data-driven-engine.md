@@ -8,12 +8,12 @@
 
 ## 新任务数据流
 
-1. 上传Excel原件按sheet解析，登记客户Base原件/主档/SKU/属性/素材。保留来源单元格、图片锚点、原值/单位/hash/导入批次。已存在业务键先比差异，scripts/base_gateway.py merge_plan只提出新增/冲突，不自动覆盖。零/多款式键匹配停止关联。聚水潭重新上传不清掉客户补料。
+1. 上传Excel原件按sheet解析，登记客户Base原件/主档/SKU/属性/素材。保留来源单元格、图片锚点、原值/单位/hash/导入批次。已存在业务键先比差异，scripts/draft/base_gateway.py merge_plan只提出新增/冲突，不自动覆盖。零/多款式键匹配停止关联。聚水潭重新上传不清掉客户补料。
 2. 每款读取deployment-binding.json的客户Base，不回退开发者Base。按店铺/叶子类目/页面模式批量读取字段字典、相关选项、规则和本款事实/素材/补料。所有完整分页必须遵循当前lark-base规范；超过1000用后端筛选。运行一次冻结snapshot/hash，不逐字段重复查Base。
 3. 所有待审核补料、模拟数据、无单位/无证据事实不进入执行；缺规则/缺事实/控件异常分别建缺口。已有真实来源且当前唯一精确选项可走通用直接取值，不要求每字段重建规则。默认只能补真缺值，不能覆盖客户本款确认。
-4. scripts/declarative_rules.py读取合法声明：source/default/map/template/media_order/size_scope/material_parts；scope=global/shop/category/product/sku。所有规则有范围值/证据/版本/config_hash/state/business_confirmed/interpreter_verified。候选不执行；配置变更不通过hash；同级多命中阻塞；条件未知不当false；无任意eval/JS/命令。范围优先本款/SKU > 类目 > 店铺 > 通用。
+4. scripts/draft/declarative_rules.py读取合法声明：source/default/map/template/media_order/size_scope/material_parts；scope=global/shop/category/product/sku。所有规则有范围值/证据/版本/config_hash/state/business_confirmed/interpreter_verified。候选不执行；配置变更不通过hash；同级多命中阻塞；条件未知不当false；无任意eval/JS/命令。范围优先本款/SKU > 类目 > 店铺 > 通用。
 5. 规则解释器校验不等于控件写入验收：Base“解释器已校验”只确认声明式配置可解析，“技术已核验”保留完整UI验收等级；发布配置版本须明确业务范围，未知新控件仍停止该字段。不让仓库表单写审核/状态/指纹。
-6. scripts/control_engine.py是离线计划器，不导入浏览器：Engine(write=False)默认只读，用Agent从Playwright快照取回的观察（标签/类型/ref/输入框/选项）产Playwright MCP动作序列；临时ref/容器仅当前页面，不存成永久字段身份。attach核唯一标签、URL与店名，写入必须用户已授权新建/指定草稿；已有正式商品不写。
+6. scripts/draft/control_engine.py是离线计划器，不导入浏览器：Engine(write=False)默认只读，用Agent从Playwright快照取回的观察（标签/类型/ref/输入框/选项）产Playwright MCP动作序列；临时ref/容器仅当前页面，不存成永久字段身份。attach核唯一标签、URL与店名，写入必须用户已授权新建/指定草稿；已有正式商品不写。
 7. 枚举open_enum与options/choose分观察阶段；下一次新观察仅当前菜单，完整分页与唯一身份未核不选。写文本/数字/区间、材质比例、图片与SKU按各自处理器。新的类目复用控件类型；新控件结构仍技术升级，不能通过Base自由文本运行代码。
 8. 最终draft_guard plan在写入前形成、保存前重新核关键hash/身份。字段写入后readback，保存一次、刷新唯一列表实体、独立重开verify。保存/发布/删除不交通用控件引擎，不因速度省门禁。
 9. 返回待补单与Base执行值/溯源，非业务完整不称可发布。字典变化仅更新失效字段；客户规则变化只影响下一任务，不改历史草稿。

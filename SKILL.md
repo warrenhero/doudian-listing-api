@@ -1,11 +1,11 @@
 ---
-name: doudian-listing
+name: doudian-listing-api
 description: 抖店上新全链路：接收款目录（ERP 表 + 商品图 + 水洗标），整理进飞书 Base、补默认值、生成标题与图序，运营在 Base 确认视图里核对改值后自动建抖店草稿。只建草稿不发布，绝不删除草稿。
 ---
 
 # 抖店上新（A 段准备 + B 段建草稿）
 
-版本：1.2.1。本技能由原 `doudian-listing-prep`（A 段）与 `doudian-draft-lab`（B 段）合并，**统一发版**。目录内 `scripts/prep/` 与 `references/prep/` 是 A 段，`scripts/draft/` 与 `references/draft/` 是 B 段，`resources/` 共用。
+版本：1.2.3。本技能由原 `doudian-listing-prep`（A 段）与 `doudian-draft-lab`（B 段）合并，**统一发版**。目录内 `scripts/prep/` 与 `references/prep/` 是 A 段，`scripts/draft/` 与 `references/draft/` 是 B 段，`resources/` 共用。B 段默认走官方 CLI `doudian-open-cli` 的 API 上品链路。
 
 **每款商品一个多维表格**：Base 标题 = ERP 款式编码（如 `wt26101392`），只装这一款的资料、SKU 与流水。模板 Base「抖店上新模板」只含结构；每款第一次处理时从模板复制出它自己的 Base，再校准。
 
@@ -23,13 +23,27 @@ python scripts/prep/cli/check_env.py
 |---|---|---|
 | lark-cli 已安装 | `lark-cli --version` | block：引导安装 |
 | lark-cli 已登录 | `lark-cli auth status` | block：引导 `lark-cli auth login` |
-| Base 可访问 | 任一商品 Base 或模板 Base 能读一次商品表 | warning：首次运行会自动建模板和该款 Base |
+| Base 可访问 | 任一商品 Base 或模板 Base 能读一次商品表 | warning：首次运行会自动建模板和该款 Base；已绑定 Base 暂时不可访问也仅警告，不阻塞启动 |
 | Pillow | `import PIL` | warning：看图直接用原片，可能超时 |
-| Playwright MCP | 宿主能力探测 | block：B 段无法上传，提示在 Claude Code 里启用 playwright |
+| `doudian-open-cli` | `doudian-open-cli --version` | block：A/B 段 API 无法执行，引导安装 `@bytedance/doudian-open-cli` |
+| 抖店开放平台凭据 | `doudian-open-cli auth status` | warning：A 段实时类目/字段规则与 B 段建草稿均依赖，按下方「首次配置开放平台凭据」引导客户在本机页面填写 |
 | 豆包 OCR 技能 | 宿主能力探测 | warning：水洗标只能靠 ERP 面料成分 |
 | 网络 | 访问抖店域名 | warning |
 
 宿主能力（MCP/技能）脚本无法直接探测时，输出 `unknown` 并提示用户在首次执行时确认；不要假装检查过。
+
+## 首次配置开放平台凭据（客户本机）
+
+A 段实时读取类目树/类目属性/商品更新规则与 B 段建草稿，都需要客户本机的 `doudian-open-cli` 配置开放平台自用型应用凭据（`app_key` / `app_secret` / `access_token`）。`check_env.py` 提示「抖店开放平台凭据未配置或已过期」或 A/B 段报鉴权失败（exit_code=3）时：
+
+1. 运行 `python scripts/draft/setup_credentials.py --detach`，会在客户本机浏览器自动打开「抖店开放平台凭据配置」页面并立即返回。**返回 JSON 里的 `url` 含一次性令牌，不要转发到对话。**
+2. 告诉客户：在刚打开的浏览器页面填写 App Key、App Secret、Access Token，点「保存并验证」，看到成功提示后关闭页面。**客户问凭据从哪里获取时，把技能根目录的《抖店开放平台凭据获取指引.html》（可离线打开 / 打印；同内容 Markdown 为 `抖店开放平台凭据获取指引.md`）发给客户照着做**：App Key / App Secret 在开放平台「应用概览 → 证书信息」，Access Token 在「常用工具 → API调试工具 → `/token/create`」获取；开发者认证、创建应用、店铺授权只能客户本人用店铺管理员账号操作。**不要让客户把三项密钥发到对话、截图或 Base。**
+3. 浏览器没弹出：让客户双击技能根目录的 `配置抖店凭据.bat`（macOS 运行 `python3 scripts/draft/setup_credentials.py`），同样会打开配置页面。
+4. 客户说填好后：运行 `python scripts/draft/setup_credentials.py --status` 或重跑 `check_env.py`；`authenticated=true` 就继续。
+5. 页面/脚本失败时原样转告错误信息（脚本已把密钥替换为 `***`），让客户核对后重试；本机已有凭据时页面会二次确认，确认后先退出旧凭据再保存新凭据。
+6. Access Token 过期或更换应用：重复以上流程，点页面上的「重新填写凭据」即可。
+
+安全说明：配置页面只监听 `127.0.0.1` 随机端口并校验一次性随机令牌与 Host；三项密钥只由页面提交给本机脚本并转交 `doudian-open-cli init --kind generic` 保存，不进入对话、日志、技能文件、Base；脚本结束即退出。
 
 ## 入口：先判定单款还是批量
 
@@ -39,7 +53,7 @@ python scripts/prep/cli/check_env.py
 | 给了款式编码或款文件夹路径 | 单款 | 只跑这一款；已上传的先问重跑方式（见「重跑已上传的款」） |
 | 什么都没给 | 单款 | `scan_next.py` 的 `selected` |
 
-批量模式一次只说一句话即可，例如「把商品素材库里全部商品上传到抖店草稿」。**串行处理**：浏览器只有一份登录态，不并发。
+批量模式一次只说一句话即可，例如「把商品素材库里全部商品上传到抖店草稿」。**串行处理**：抖店开放平台授权和素材审核状态全店共用一份，不并发。
 
 ### 单款（默认）
 
@@ -76,7 +90,7 @@ python scripts/prep/cli/scan_next.py            # 给了父文件夹就加 --roo
 
 - `pending` 为空：报 `total` / `done`，结束。
 - `pending` 里出现重复的目录名：直接报错，让用户分开跑（本机绑定按目录名索引，同名会串数据）。
-- 单款失败不中断整批；全局问题（lark-cli 未装/未登录、缺依赖、Playwright 不可用、模板 Base 不可建）立即停整批。
+- 单款失败不中断整批；全局问题（lark-cli 未装/未登录、缺依赖、`doudian-open-cli` 未装/未配置凭据、模板 Base 不可建）立即停整批；凭据问题先按「首次配置开放平台凭据」引导客户填写。
 - 批量「全部」不弹重跑询问：已完成的款在 `scan_next` 阶段就被排除了。要重跑就单独指定那一款。
 - 每款完成发一条简短进度；整批结束给汇总表，不逐字段罗列。
 
@@ -94,12 +108,13 @@ python scripts/prep/cli/rerun.py --folder F --style-code <ERP 款式编码> --mo
 
 | 选项 | 做法 |
 |---|---|
-| 全量重跑 | `source=product` 时先 `rerun.py --mode full`，再重跑 A 段（含识别、字段、图序、标题、确认）→ B 段更新已有草稿 |
-| 只重跑 B | `rerun.py --mode b` → 直接用 Base 现有已确认数据更新抖店草稿。**仅 `source=product` 时提供**；只在旧 Base 完成过的不提供（数据不在新表的已确认结构里） |
+| 全量重跑 | `source=product` 时先 `rerun.py --mode full`，再重跑 A 段（含识别、字段、图序、标题、确认）→ B 段（重跑保留旧 `草稿ID`；若已有草稿直接阻塞，不删旧草稿，需人工处理后清理 Base 再重跑） |
+| 只重跑 B | `rerun.py --mode b` → 直接用 Base 现有已确认数据重建抖店草稿。**仅 `source=product` 时提供**；只在旧 Base 完成过的不提供（数据不在新表的已确认结构里） |
 | 取消 | 什么都不做 |
 
-- 全量重跑保留 `草稿ID`，B 段据此打开同一份草稿更新，不新建重复草稿。
-- 只在旧 Base 完成过的款（`source=legacy`）：**不跑** `rerun --mode full`（新表本来就是空的，没有状态可复位）。`bootstrap --style-code/--folder` 新建该款独立 Base 后正常跑 A 段；`ingest_erp` 建出商品行后，把旧记录的 `草稿ID`/`草稿URL` 写进该行，再继续 A 段与 B 段。
+- 重跑会保留 `草稿ID`；B 段发现已有草稿（`draft_status=1/4/2`）时**不删不改、直接阻塞**：开放平台无公开的草稿删除接口，脚本不会自动清旧草稿。需用户在抖店后台自行处理旧草稿（并清理 Base 草稿ID/状态）后再重跑；正式商品状态不改。
+- 未选重跑但 Base 是「阻塞」且已有 `草稿ID` 时，B 段同样只读检查后阻塞，不自动删除。
+- 只在旧 Base 完成过的款（`source=legacy`）：**不跑** `rerun --mode full`（新表本来就是空的，没有状态可复位）。`bootstrap --style-code/--folder` 新建该款独立 Base 后正常跑 A 段；`ingest_erp` 建出商品行后，把旧记录的 `草稿ID`/`草稿URL` 写进该行，再继续 A 段与 B 段；若旧记录已有 `草稿ID`，B 段同样只读检查后阻塞，需人工在抖店后台处理旧草稿并清理 Base 草稿ID/状态后再重跑。
 - 重跑复位只清状态（`收集完成`/`已确认`/`草稿状态`），不删字段行、流水或 Base。
 
 `F` 的目录约定见下。所有脚本在本 Skill 根目录下运行；A 段脚本在 `scripts/prep/cli/`，B 段脚本在 `scripts/draft/`。每个脚本向 stdout 输出一行 JSON；非 0 退出时原因在 stderr，照原因告诉用户，不要自己绕过。
@@ -141,7 +156,7 @@ python scripts/prep/cli/rerun.py --folder F --style-code <ERP 款式编码> --mo
 
 1. 客户原始资料（图片、ERP 表）**只留在本机**，唯一例外：看图、水洗标 OCR 时会把图片发给豆包的模型服务识别。原件不上传飞书，也不上传任何云盘。
 2. 飞书 Base 只存结构化数据、文件的本地相对路径和 sha256；图片顺序写在本地 `F/02_图片处理/01_识别/media-plan.json`。
-3. 只建草稿不发布；抖店由用户自己登录，本 Skill 不接触任何密码。
+3. 只建草稿不发布；抖店由用户自己登录，本 Skill 不接触任何账号密码或 Cookie。开放平台凭据由客户本人在本机配置向导页面填写，只保存在本机 CLI 凭据文件，不进入对话、日志、技能文件、Base。
 4. 「已确认」默认只由运营在 Base 勾选；只有显式传 `--auto-confirm-after` 时，技能才会在超时无人操作后自动确认（仅用于解锁建草稿，不发布）。
 
 ## 进度汇报（硬规则）
@@ -150,15 +165,21 @@ python scripts/prep/cli/rerun.py --folder F --style-code <ERP 款式编码> --mo
 
 ## A 段：资料准备
 
-### 类目资产维护（新增品类或平台更新类目后）
+### 类目与字段规则（实时接口 + 本地缓存）
 
-```bash
-python scripts/prep/cli/sync_category_assets.py --sync --source <docs/抖店字段/template> --out references/draft/categories --list resources/config/common-categories.json
-python scripts/prep/cli/gen_field_rules.py --categories references/draft/categories --out references/prep/field-rules --klass resources/config/attribute-klass.json
-```
+A 段不依赖静态类目字典（`references/draft/categories/`）、`resources/config/categories_index.json` 或静态 `references/prep/field-rules/`，改为通过 `doudian-open-cli` 实时调用开放平台接口：
+- 类目树：`/shop/getShopCategory`（`cid=0` 为一级，逐级按名称匹配路径；完整路径见 `resources/config/category-hints.json`，粗类目按其中的完整路径展开候选）。
+- 类目属性：`/product/getCatePropertyV2`（由实时 schema 推导 A 段字段规则；属性 → 控件类型、选项、`diy_type` 可自定义、Klass 映射见 `resources/config/attribute-klass.json`）。
+- 商品更新规则：`/product/getProductUpdateRule`（颜色维度选项与 `support_diy` 决定颜色能力；尺码维度供尺码表使用）。
 
-- `sync_category_assets.py` 的 `--build-list` 按二级类目分组生成「服装」一级类目下全部 180 个叶子的清单（女装 39、男装 33、童装 36、内衣裤袜 18、运动户外服装 22、特殊服装 5、服装配饰 12、儿童配饰 15）；`--audit --out references/draft/category-capabilities.json` 检查颜色/尺码维度是否缺失。
-- `gen_field_rules.py` 按 category_id 生成；已存在的叶子名手工规则优先，不覆盖。
+**调用次数与缓存**：缓存默认在 `~/.doudian-listing-prep/cache/`（环境变量 `ANGE_CACHE_DIR` 可改目录），跨脚本调用复用磁盘缓存：
+- `category-tree.json`：类目节点子列表与已解析路径，默认 TTL 7 天（`ANGE_TREE_TTL`）。首次解析 `服装 > 女装 > 卫衣` 只需 3 次 `getShopCategory`，同一路径之后 0 次；只按已缓存树反查路径，不为反查额外发请求。
+- `category-schema.json` / `category-rules.json`：按叶子 cid 缓存类目属性与更新规则，默认 TTL 24 小时（`ANGE_LIVE_TTL`）；同一类目多次运行只请求 1 次 schema。**B 段复用同一缓存**（`api_draft.py` 通过同一个 `LiveCatalog` 读取类目树、类目属性与更新规则），A→B 或 B→A 对同一类目只请求一次。
+- `field-rules/<cid>.json`：由实时 schema 推导的字段规则，供看图提示词读取；每条字段规则按其 cid 生成，随 schema 过期重建。缓存损坏自动忽略并重取。
+
+**鉴权与失败**：调用失败（如 exit_code=3 凭据未配置/过期）时脚本非 0 退出并提示运行 `python scripts/draft/setup_credentials.py` 由客户在本机填写凭据；不要手工编造类目或字段规则绕过。加点新粗类目时只需在 `resources/config/category-hints.json` 增加完整路径列表，无需同步或生成静态资产。
+
+> 旧静态资产维护脚本（`scripts/prep/cli/sync_category_assets.py`、`scripts/prep/cli/gen_field_rules.py` 及 `scripts/prep/tools/build_field_rules.py`）仅保留作离线兼容/历史参考，正常 A 段流程不再需要运行。
 
 ### 断点续跑（每次启动先做）
 
@@ -177,16 +198,16 @@ python scripts/prep/cli/gen_field_rules.py --categories references/draft/categor
 ### 处理步骤
 
 1. **初始化 Base**：断点续跑第 2 步已建/复用该款 Base。用户明确给了 Base ID 才加 `--base-token <Base ID>`；不要用别的款的 Base。
-2. **读 ERP**：`python scripts/prep/cli/ingest_erp.py --folder F`。按 SKU 行写「SKU图片明细」；材质 ERP 优先，水洗标 OCR 只做交叉核对。记下 `R`。
+2. **读 ERP**：`python scripts/prep/cli/ingest_erp.py --folder F`。按 SKU 行写「SKU图片明细」；材质 ERP 优先，水洗标 OCR 只做交叉核对。类目候选与字段规则由实时接口 + 本地缓存解析（不读静态类目表）。记下 `R`。
 3. **登记素材**：`python scripts/prep/cli/register_assets.py --product R --folder F`（只登记路径与 sha256）。
 4. **识别**（顺序固定）：
    a. 生成上传副本：`python scripts/prep/cli/make_vision_proxy.py --folder F`，输出 `category` / `washlabel` / `vision` 三组副本绝对路径，下面一律传副本，不传原片。
-   b. **类目**（`needs_vision` 为 true 时）：看副本 `category` 第一张，提示词 `references/prep/category-vision-prompt.md`，回复存文件后 `python scripts/prep/cli/apply_vision.py --product R --category-vision <文件>`。
+   b. **类目**（`needs_vision` 为 true 时）：候选来自实时类目树（`category-hints.json` 中的完整路径展开，经缓存解析 cid）；看副本 `category` 第一张，提示词 `references/prep/category-vision-prompt.md`，回复存文件后 `python scripts/prep/cli/apply_vision.py --product R --category-vision <文件>`。
    c. **水洗标 OCR**：调用豆包技能 **"图片OCR验证"**，指令照 `references/prep/washlabel-prompt.md`，每次只传一张，最多试 2 张；回复存文件后 `python scripts/prep/cli/apply_ocr.py --product R --washlabel <文件>`。
-   d. **看图**：看副本 `vision`（≤5 张，逐张 Read），提示词 `references/prep/vision-prompt.md`，回复存文件后 `python scripts/prep/cli/apply_vision.py --product R --vision <文件>`。
+   d. **看图**：字段规则取自实时类目属性推导并缓存到 `~/.doudian-listing-prep/cache/field-rules/<cid>.json`；看副本 `vision`（≤5 张，逐张 Read），提示词 `references/prep/vision-prompt.md`，回复存文件后 `python scripts/prep/cli/apply_vision.py --product R --vision <文件>`。
 5. **默认值**：`python scripts/prep/cli/apply_defaults.py --product R`。品牌、厚度（常规款）、适用年龄、适用季节、包邮（默认「包邮」）直接填；不填流行元素/加大码/下摆/含填充物。
 6. **弹力**：`python scripts/prep/cli/derive_stretch.py --product R`。
-7. **颜色归一**：`python scripts/prep/cli/normalize_colors.py --product R`（类目 cid 默认从商品「类目」字段行读取，也可用 `--category <cid>` 显式指定）。ERP 颜色名按 `resources/config/color-alias.json` 一一映射到类目标准色（米白→米白色）；单色不做模糊匹配、不自动新建自定义颜色。**双色拼接**（`黑色/杏色`、`海军蓝／象牙白`）逐段映射后拼成 `A/B`：命中类目选项直接用；未命中但类目颜色维度 `allow_custom=true` 且 `disable_add=false` 时作为自定义色放行（返回 `custom[]`，B 段会新建该规格值）；`disable_add=true` 的类目仍进 `pending`。可先加 `--dry-run` 只看计划。有 `pending`（未命中/缺编码/缺颜色）或写回 `failed` 时脚本非 0 退出：**停下把清单报给用户，在 Base「SKU图片明细」改原值后重跑**，不要带着未归一颜色继续，也不要让自动确认放行。
+7. **颜色归一**：`python scripts/prep/cli/normalize_colors.py --product R`（类目 cid 默认从商品「类目」字段行读取，也可用 `--category <cid>` 显式指定）。类目颜色能力来自实时 `/product/getProductUpdateRule`（按 cid 缓存 24 小时）。ERP 颜色名按 `resources/config/color-alias.json` 一一映射到类目标准色（米白→米白色）；单色不做模糊匹配、不自动新建自定义颜色。**双色拼接**（`黑色/杏色`、`海军蓝／象牙白`）逐段映射后拼成 `A/B`：命中类目选项直接用；未命中但类目颜色维度 `allow_custom=true` 且 `disable_add=false` 时作为自定义色放行（返回 `custom[]`，B 段会新建该规格值）；`disable_add=true` 的类目仍进 `pending`。可先加 `--dry-run` 只看计划。有 `pending`（未命中/缺编码/缺颜色）或写回 `failed` 时脚本非 0 退出：**停下把清单报给用户，在 Base「SKU图片明细」改原值后重跑**，不要带着未归一颜色继续，也不要让自动确认放行。
 8. **图序与白底图**：`python scripts/prep/cli/plan_media.py --product R --folder F`。商详固定 8 步：尺码图 → 主图 → 提示图 → 细节图 → 售后图 → 2.售前须知 → 3.洗护方式 → 养护图。图序写到 `02_图片处理/01_识别/media-plan.json`；通用图只记路径，从 `商品素材库/_通用图/` 取。
 9. **标题**：`python scripts/prep/cli/generate_title.py --product R`。
 10. **标记收集完成**：`python scripts/prep/cli/batch_status.py --batch-no <style_code> --mark-collected`。
@@ -220,57 +241,58 @@ python scripts/prep/cli/wait_confirm.py --batch-no <style_code> --auto-confirm-a
 
 进入 B 段前先发一句：「资料已确认，开始建草稿。」然后直接执行下面的 B 段流程，不要让用户再调用任何技能。
 
-## B 段：建草稿
+## B 段：建草稿（API / doudian-open-cli）
 
-只建草稿，**绝不发布、绝不删除草稿、不改正式商品/ERP**。详细规则读 `references/draft/`：
+只建草稿，**绝不发布、绝不提交审核、不改正式商品/ERP**。默认路径不启动浏览器，通过官方 CLI `doudian-open-cli` 调用开放平台接口完成建草稿。首次使用或凭据过期时先按「首次配置开放平台凭据」让客户在本机页面填写凭据。详细规则读：
 
+- API 链路、权限、payload 映射、改错与耗时：`references/draft/api-draft.md`
 - 图序与素材编排：`references/draft/media-layout.md`
-- 页面控件与填写：`references/draft/browser-draft.md`、`references/draft/doudian-controls.md`
 - 草稿策略与边界：`references/draft/draft-policy.md`
-- 豆包/Playwright 用法：`references/draft/doubao-playwright.md`
+- 备用浏览器路径（仅 API 不可用时）：`references/draft/browser-draft.md`、`doubao-playwright.md`
+
+### 一键命令
+
+```bash
+python scripts/draft/api_draft.py --style-code <款式编码> --folder <款目录> \
+  [--base-token T] [--allow-rerun] [--dry-run]
+```
+
+脚本内部依次完成：读该款已确认 Base → 实时解析类目树/类目属性/商品更新规则（不读静态类目字典）→ 读 `media-plan.json` 解析绝对图路径 → `fill_plan.build_job` + `check_images` → 实时读品牌/运费 → 上传素材中心 → 创建/复用尺码表模板 → 组装 addV2 payload → 调 `/product/addV2`（`commit=false`）→ 写回 Base 草稿ID → `/product/detail?show_draft=true` 回读比对 → `finish_result` 终态 → 写 `F/05_日志/<款式编码>.json`。不需要再手工调用 `fill_plan.py build` / `render` / `save_draft.js`。
+
+- `--dry-run`：完整构建校验 payload 并调 CLI `addV2 --dry-run` 演练；不上传素材、不写 Base、不建草稿。建议首次或改字段规则后先跑一次。
+- 成功输出单行 JSON：`{ok, dry_run, style_key, draft_id, base_state, failed, diffs, seconds, warnings, log_path}`；非 0 退出时把 stderr 原样告诉用户。
+- 配置 `resources/config/doudian-api.json`：`mobile` 必填（客服电话，`/product/addV2` 文档必填；留空直接阻塞）；`freight_template_id` 用于不包邮款（包邮固定 `freight_id=0`）。
 
 ### 取图
 
-- 图序读 `F/02_图片处理/01_识别/media-plan.json`，`path` 一律相对款目录。
-- **主图3:4**：取 `03_成图/主图3x4/` 的 3:4 成品，与 `03_成图/主图/` 文件名一一对应；缺图就跳过该槽位并告警。**不点平台「从 1:1 主图智能裁剪」。** `media-plan.json` 的 `main_3_4` 已按规则补好：成品只有 1 张时，已从 `细节图3x4/`、`模特尺码图3x4/` 各补 1 张填槽位，直接按该列表上传。
-- **只归档、暂不上传**：`03_成图/细节图3x4/`、`模特尺码图3x4/`、`水洗标/` 按整理规则 2.4 暂不进 B 段上传；唯一例外是上一条的 3:4 主图补位。商详细节图仍取 `细节图/`，尺码图仍取 `模特尺码图/尺码图.jpg`。
-- 本款图在 `03_成图/`；通用图按款属性从 `商品素材库/_通用图/` 现取：
-  - 售后图：款字段「包邮」= 包邮 → `有运费险.jpg`，不包邮 → `无运费险.jpg`
-  - 养护图：面料命中 `resources/config/care-map.json` → 首页 + 对应材质图
-  - 本款 `03_成图/<同名目录>/` 有同名图时优先用本款的（本地覆盖）
-- **通用图优先取 `_通用图/`，缺了回退技能自带**：`商品素材库/_通用图/` 是店级图库；提示图、售前须知、洗护方式、养护图某项缺图时，用技能自带 `resources/shared/` 里的同名图兜底（技能始终保留这份，不卸载）。两边都没有的，对应商详位跳过并在「图片待补说明」里告警，不拿别的图顶替；售后图没有兜底，必须在 `_通用图/售后图/` 放 `有运费险.jpg`、`无运费险.jpg`。
-- 解析结果写 `F/05_日志/<批次>.json`（源路径、hash、命中规则）。
+- 图序读 `F/02_图片处理/01_识别/media-plan.json`，`path` 相对款目录；`api_media.resolve_media` 统一解析成绝对路径。
+- **主图3:4**：取 `03_成图/主图3x4/` 成品，与 `03_成图/主图/` 同名同序；成品只有 1 张时 `plan_media.py` 已从 `细节图3x4/`、`模特尺码图3x4/` 各补 1 张进 `main_3_4`。
+- **只归档、暂不上传**：`03_成图/细节图3x4/`、`模特尺码图3x4/`、`水洗标/`（主图3:4 补位例外）。
+- **通用图**：售后图按款字段「包邮」= 包邮→`有运费险.jpg`，不包邮→`无运费险.jpg`（无兜底，缺图阻塞）；提示图/售前须知/洗护方式/养护图优先 `_通用图/`，缺项回退技能自带 `resources/shared/`。
+- 规格图按颜色一色一张：读 `spec_by_color`（颜色→路径）；旧 `media-plan.json` 缺该键时从 `03_成图/规格图/` 文件名重建。缺任一所售颜色的规格图 `check_images` 报「规格图缺 <颜色>」并阻塞，不拿别的颜色顶替。
+- 解析结果与素材 URL、sha256 写 `F/05_日志/<款式编码>.json`。
 
-### 取数（该款 Base）
+### 素材上传与图片约束
 
-- 先定位该款 Base：`python scripts/draft/resolve_base.py --style-code <style_code> --folder F`，用返回的 `base_token`。
-- `base_input.load_confirmed(...)`：正常跑法不变；重跑（用户选了全量重跑或只重跑 B）用 `allow_rerun=True`，允许读取「草稿已保存」的款，并在输出里带上 `draft_id`。
-- 重跑进入填充用 `base_writeback.begin_update`（允许已有草稿ID，只置「填充中」）；`草稿状态=未知` 仍然拒绝，只读恢复。
+- 素材中心流程：`/open/materialToken` → ImageX PUT（`Authorization` / `Content-CRC32` / `Content-Type: application/octet-stream`）→ `/material/uploadImageSync` → 轮询 `/material/queryMaterialDetail` 直到 `audit_status=3` 取 `byte_url`。
+- 硬规则：每次只传一张、逐张顺序；任一张待审核超时（默认轮询 15 次 × 2 秒 ≈ 30 秒，pending 可重跑续查）或失败立即停止后续；JPEG/PNG 单张 <3 MiB（素材中心限制）；`material_id` 按字符串传递；本地按 sha256 缓存（`F/02_图片处理/01_识别/material-cache.json`），同内容复用 URL，pending 可续查。
+- `check_images` 必须 `ok=true`：主图/白底图/规格图 1:1，主图3:4 3:4（偏差 >1% 不合规），商详宽 620–1290 / 高 ≤2000 / 单张 <3MiB（3×1024×1024 字节，素材中心上限，所有上传图片统一校验）。不合规就停下报告，不硬传。
+- 平台数量上限：`pic`≤5、`main_image_three_to_four`≤5、`description`≤50、`pic+description+spec_pic`≤50。
 
-### 重跑时更新已有草稿
+### Base 与重跑
 
-用户选了重跑时，B 段按顺序定位草稿，**不新建重复草稿**：
+- 读该款 Base 用 `base_input.load_confirmed`：正常跑法自动跳过已保存/填充中/未知的款；重跑（用户选全量重跑或只重跑 B）传 `--allow-rerun`，`填充中/未知` 仍拒绝，只读恢复。
+- 已有 `草稿ID` 时脚本先只读 `/product/detail` 看 `draft_status`：
+  - `2` 审核中：不删不改，直接阻塞；
+  - `1` 未提审 / `4` 驳回：**不删草稿，直接阻塞**；开放平台无公开的草稿删除接口，脚本不调用任何删除接口，需用户在抖店后台处理旧草稿并清理 Base 草稿ID/状态后再重跑；
+  - 其他状态（正式商品/已发布）：不改正式商品，直接阻塞。
+- `addV2` 成功立即把 `product_id` 写回 Base「草稿ID」防重；若超时、网络/内部错误（exit_code=124/4/5/无）或网关服务超时（exit 1 且 code/sub_code 含 timeout 或 body code=20001）或返回无法识别，Base 记「未知」，只能只读核对草稿箱，禁止盲目重放。鉴权失败（exit_code=3）会阻塞并提示先运行凭据配置向导，不计为未知。
+- 终态按 `base_writeback.finish_result`：无失败字段且回读比对「无差异」才写「草稿已保存」；有失败字段（如尺码表模板权限不足）或差异写「阻塞」，保留草稿ID与阻塞原因；已有草稿ID 时下次 B 段直接阻塞，需用户处理旧草稿并清理 Base 草稿ID/状态后再重跑。
 
-1. 单款 JSON 的 `draft_id` 有值 → 直接打开 `https://fxg.jinritemai.com/ffa/g/create?product_id=<draft_id>&entrance=draft`。
-2. 没有 `draft_id` → 在草稿箱按商品标题搜索，并用商家编码辅助确认：恰好 1 条就用它的 `product_id` 打开；多条就停下，把候选列给用户；0 条才按正常 B 段新建。
-3. 打开后先核对草稿ID、店铺、款式键/货号、类目与 Base 一致；不一致立即停，不改任何字段。
-4. 图片与现有草稿比对：hash 相同保留不重复上传，不同则替换该槽位；计划里没有而页面上多出的删掉，计划里有而页面缺的补传。
-5. 仍只点一次「保存草稿」，保存后重开同一 `product_id` 独立回读，再写回 Base（`草稿状态=草稿已保存`、`草稿ID` 不变）。
+### 权限、失败与边界
 
-### 执行顺序
-
-1. 用 Playwright 打开抖店商品创建页（用户自己登录，不碰密码）；重跑按上节用 `draft_id` 打开已有草稿。
-2. 生成 job 并校验图片：`python scripts/draft/fill_plan.py build --style <load_confirmed 单款 JSON> --category <类目字典> --images <JSON> --output <job.json>`。`--images` 至少含 `main`、`main_3_4`、`detail`，路径取自 `media-plan.json` 的同名键并转绝对路径；多色款再加 `spec_by_color`（颜色 → 规格图路径）。job 为 **v2**：含 `colors`、`color_groups`、`color_group_map`、`spec_dims`、`skus[].color`、`custom_colors`，按颜色分组排序；旧版 job 一律重新 build，`render` 会拒绝。双色拼接等自定义颜色（不在类目标准选项、含 `/`、类目允许新增规格值）进入 `custom_colors`，由 `doudian_fill.js` 在颜色级联里点「新建」输入；`disable_add=true` 的类目仍报缺色 gap。类目没有颜色×尺码两个维度（如配饰无尺码款）时 `build` 直接报错。再跑 `python scripts/draft/check_images.py --job <job.json>`，`ok` 必须为 true —— 主图/白底图/规格图必须 1:1，主图3:4 必须 3:4，商详宽 620–1290、高 ≤2000、单张 <5MB；规格图缺某色会报「规格图缺 <颜色>」。不为 true 就停下，把 `issues` 报给用户，不要上传不合规的图。
-3. 按 `media-plan.json` 上传主图、主图3:4、白底图、商详图、规格图。主图3:4 按 `main_3_4` 列表上传（成品，可能含补位的 1 张 `细节图3x4`、1 张 `模特尺码图3x4`），**不点平台「从 1:1 主图智能裁剪」**；缺图跳过该槽位并告警。规格图按 `spec_by_color` **逐色上传**，一色一张；缺某色先停下报缺口，不拿别的颜色顶替。多色款商详第 2 步仍为「组合图 + 每色主图」，顺序以 `media-plan.json` 的 `main`/`detail` 为准。**缺几张就跳过几张，不要逐张询问用户「要不要补」**；全部传完一次性汇总缺口（如「主图 3 张、3:4 成品 1 张，缺 2 张槽位」），继续往下走。
-4. 批量填写字段：`python scripts/draft/fill_plan.py render --job <job.json> --mode fill ...`，用 `browser_run_code_unsafe` 执行生成的 JS。
-5. 对比回读，**按 Base 值修正差异，不询问用户**：0 是合法库存（不能被当作空值跳过），页面预填的库存、别名写法、顺序不同都算差异，直接重填再回读；页面回读与 Base 一致才算通过。只有 Base 本身没有可依据的值时才报告。
-6. **保存前清场**：`render --mode clear`，`still_filled` 必须为空，否则停下报告。
-7. 保存：`scripts/draft/save_draft.js`；保存后从草稿箱重开，独立回读核对。
-8. 结果写 Base 与 `F/05_日志/`。终态按 `scripts/draft/base_writeback.py` 的 `finish_result` 判定：**无失败字段且比对「无差异」才写「草稿已保存」**；有失败字段或仍有差异则写「阻塞」，保留草稿ID，并把失败字段与差异写进「阻塞原因」。批量扫描只跳过「草稿已保存」的款，「阻塞」的款下次会再次处理，并在同一草稿上继续。
-
-### B 段边界
-
-- 只建草稿，不发布、不删除草稿、不改正式商品。
-- 白底图、主图3:4 均为成品（生图 skill 或客户提供），只上传，不点页面内 AI 修图、不点智能裁剪。
-- 不调用也不依赖平台 AI/分类器/模型服务。
-- 保存失败按 `save_draft.js` 的失败识别处理，最多重试 2 次，仍失败就报告。
+- 依赖开放平台接口权限（A 段实时类目/规则与 B 段共用）：`/product/listV2`（配置向导只读验证）、`/shop/getShopCategory`、`/product/getCatePropertyV2`、`/product/getProductUpdateRule`、`/brand/list`、`/freightTemplate/list`、`/open/materialToken`、`/material/uploadImageSync`、`/material/queryMaterialDetail`、`/product/addV2`、`/product/detail`、`/product/createComponentTemplateV2`（尺码表；失败记 `failed: 尺码表` 但草稿仍保存为阻塞）。权限不足时把接口错误原样报告，不绕过。
+- 只建草稿（`commit=false`、`start_sale_type=1`），不发布、不提交审核、不改正式商品。
+- 白底图、主图3:4 均为成品，只上传，不调用平台 AI 修图/裁剪。
+- 不调用也不依赖平台 AI/分类器/模型服务；开放平台凭据由客户本人在本机向导页面填写，脚本只转交本机 `doudian-open-cli` 保存，不接触抖店账号密码、不读 Cookie，密钥不进对话/日志/技能文件/Base。
+- 旧浏览器路径（`fill_plan.py render`、`doudian_fill.js`、`save_draft.js`）只在 API 链路不可用时备用，正常流程不调用 Playwright。

@@ -29,7 +29,7 @@
 - 正式商品同货号只影响业务提示，不阻止新建草稿。
 - 同名不同货号不算候选；不逐个打开候选页看内容，只有货号命中才需要读。
 
-scripts/draft_guard.py resume的匹配结果来自刷新后页面：
+scripts/draft/draft_guard.py resume的匹配结果来自刷新后页面：
 - 列表尚未加载/加载中→hold_lookup_incomplete；多个货号命中→hold_ambiguous。
 - 无旧流水且货号无命中→new_allowed；货号命中→hold_existing_candidate，用户明确选定原草稿才能续填，不删旧稿。
 - running/saving/unknown→recover_read_only；已有保存相同输入且实体一致→reuse_verified_draft，输入变了→hold_input_changed；旧草稿找不到→hold_prior_draft_missing，不自动重建。
@@ -38,6 +38,6 @@ journal状态由Agent依据真实证据填写，脚本不自动联网、不锁�
 
 ## 保存和验收
 
-本款合法但发布信息缺失，正常保存草稿允许尝试；红星/填写检查与保存校验不是同一门禁，不能把发布缺项当所有草稿都禁止。只点击一遍明确保存草稿按钮（默认走 `scripts/save_draft.js`，一次完成保存并取 `draft_id`）。**取到 ID 时直接用该 ID 重开编辑页核身份与内容，不必再翻草稿箱**；只有 `id_source:"none"` 或保存失败时，才到刷新/加载后的列表按货号搜索查本次唯一实体（刷新 ≤2 次、累计等待 ≤10 秒，不翻页找），打开编辑核对。无实体/只提示/错误/超时标unknown或blocked，不宣传成功。
+本款合法但发布信息缺失，正常保存草稿允许尝试；红星/填写检查与保存校验不是同一门禁，不能把发布缺项当所有草稿都禁止。只点击一遍明确保存草稿按钮（默认走 `scripts/draft/save_draft.js`，一次完成保存并取 `draft_id`）。**取到 ID 时直接用该 ID 重开编辑页核身份与内容，不必再翻草稿箱**；只有 `id_source:"none"` 或保存失败时，才到刷新/加载后的列表按货号搜索查本次唯一实体（刷新 ≤2 次、累计等待 ≤10 秒，不翻页找），打开编辑核对。无实体/只提示/错误/超时标unknown或blocked，不宣传成功。
 
 content_passed仅表示计划字段一致；required_coverage覆盖所有有源字段及必需业务项目，actual.coverage逐项记录真实回读/客户确认/控件异常，待确认必须有实际提问来源，不能把已有资料标缺资料。coverage_complete不代表全部已填，business_complete另判；没有coverage不得称业务完整。平台默认库存另记，源库存缺不能自填0。

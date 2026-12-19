@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic tests for base_input. read_rows is injected; no Lark access."""
-import importlib.util, unittest
+import importlib.util, json, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -60,6 +60,12 @@ class Tests(unittest.TestCase):
             rd = make_reader([product(draft=st)], [], [])
             with self.assertRaises(bi.NotConfirmed, msg=st):
                 bi.load_confirmed('tok', TABLES, 'B1', read_rows=rd, allow_rerun=True)
+
+    def test_carries_title_and_draft_state(self):
+        p = dict(product(draft='阻塞'), 标题='曲阳 ANGE SUNNY【测试款】')
+        out = bi.load_confirmed('tok', TABLES, 'B1', read_rows=make_reader([p], [], []))
+        self.assertEqual(out[0]['title'], '曲阳 ANGE SUNNY【测试款】')
+        self.assertEqual(out[0]['draft_state'], '阻塞')
 
     def test_gap_rows_not_in_facts(self):
         rows = [frow('r1', 'a', '1'), frow('r2', 'b', None, status='缺失'), frow('r3', 'c', 'x', status='待确认')]
@@ -156,6 +162,37 @@ class Tests(unittest.TestCase):
         self.assertEqual(out[0]['skus'][0]['spec'], {'颜色': '黑', '尺码': 'S'})
         self.assertEqual(out[0]['shop'], '虚构测试店')
 
+    def test_invalid_fact_values_record_reasons_for_upper_layer(self):
+        issues = []
+        rows = [frow('r1', '面料材质', '50%棉 50%'), frow('r2', '体重区间', '{bad')]
+        self.assertEqual(bi.facts_from_rows(rows, issues=issues), {})
+        self.assertEqual(len(issues), 2)
+        self.assertIn('面料材质', str(issues))
+        self.assertIn('体重区间', str(issues))
+        self.assertIn('r1', str(issues))
+        out = bi.load_confirmed('tok', TABLES, 'B1', read_rows=make_reader([product()], rows, []))[0]
+        self.assertEqual(out['skipped_facts'], issues)
+
+    def test_empty_or_missing_links_are_fail_closed(self):
+        self.assertFalse(bi._linked({'款': []}, '款', 'p1'))
+        self.assertFalse(bi._linked({'款': None}, '款', 'p1'))
+        self.assertFalse(bi._linked({}, '款', 'p1'))
+        self.assertFalse(bi._linked({'款': ''}, '款', 'p1'))
+        self.assertTrue(bi._linked({'款': [{'id': 'p1'}]}, '款', 'p1'))
+        rows = [frow('r1', 'a', '1'), dict(frow('r2', 'b', '2'), 款=[])]
+        out = bi.load_confirmed('tok', TABLES, 'B1', read_rows=make_reader([product()], rows, []))[0]
+        self.assertEqual(set(out['facts']), {'a'})
+        skus = [{'record_id': 's1', '关联商品': [], '商品编码': '001', '颜色': '黑', '尺码': 'S'}]
+        out2 = bi.load_confirmed('tok', TABLES, 'B1', read_rows=make_reader([product()], [], skus))[0]
+        self.assertEqual(out2['skus'], [])
+        self.assertEqual(out2['skipped_skus'], [])
+
+    def test_duplicate_style_keys_in_batch_rejected(self):
+        products = [product('p1', key='S1'), product('p2', key='S1')]
+        with self.assertRaises(bi.NotConfirmed) as cm:
+            bi.load_confirmed('tok', TABLES, 'B1', read_rows=make_reader(products, [], []))
+        self.assertIn('S1', str(cm.exception))
+
     def test_facts_accepted_by_draft_guard_plan(self):
         rows = [frow('r1', 'neck', '圆领'), frow('r2', 'note', '文本', source='人工'), frow('r3', 'gap', None, status='缺失')]
         out = bi.load_confirmed('tok', TABLES, 'B1', read_rows=make_reader([product()], rows, []))[0]
@@ -171,6 +208,18 @@ class Tests(unittest.TestCase):
         res = g.plan(pkt)
         self.assertFalse(res.get('hard_blocks'))
         self.assertEqual({a['field'] for a in res['allowed_fields']}, {'neck', 'note'})
+
+
+class ContractSourceTest(unittest.TestCase):
+    def test_contract_uses_authoritative_config_and_matches_reference_copy(self):
+        root = HERE.parents[1]
+        primary = root / 'resources' / 'config' / 'base-contract.json'
+        reference = root / 'references' / 'draft' / 'base-contract.json'
+        primary_data = json.loads(primary.read_text(encoding='utf-8'))
+        reference_data = json.loads(reference.read_text(encoding='utf-8'))
+        self.assertEqual(reference_data, primary_data)
+        self.assertEqual(Path(bi.CONTRACT_PATH).resolve(), primary.resolve())
+        self.assertEqual(bi.CONTRACT, primary_data)
 
 
 if __name__ == '__main__':

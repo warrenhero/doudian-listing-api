@@ -1,8 +1,9 @@
-"""生成标题：python scripts/cli/generate_title.py --base-token T --product <rid>
+"""生成标题：python scripts/prep/cli/generate_title.py --base-token T --product <rid>
 
-模板与 明星同款/爆款词/品牌 槽位取规则表；材质 = 面料材质 字段行里占比最高的成分；
-商品名称按「xx同款」前缀拆成 明星同款 与 衣服特征（前缀缺省时整段算衣服特征）。
-写商品表"标题"，输出 {"title","missing"}。材质变化（apply_ocr / 运营改材质）后须重新运行。
+模板与槽位来自 resources/config/rules-seed.json（经 core.rules.load_rules 读取）；
+材质 = 面料材质 字段行里占比最高的成分；商品名称按「xx同款」前缀拆成 明星同款 与 衣服特征
+（前缀缺省时整段算衣服特征）。写商品表"标题"，输出 {"title","missing"}。
+材质变化（apply_ocr / 运营改材质）后须重新运行。
 """
 from __future__ import annotations
 
@@ -30,11 +31,11 @@ def generate(args, exec) -> dict:
     name = " ".join(str(store.get_product(args.product).get("商品名称") or "").split())
     star, feature = split_name(name)
     slots = dict(title_rules["slots"], 材质=material_of(store, args.product), 衣服特征=feature)
-    if not slots.get("明星同款"):  # 规则表没填时，从商品名称的同款前缀里取
+    if not slots.get("明星同款"):  # rules-seed 未填时，从商品名称的同款前缀里取
         slots["明星同款"] = star
     result = render_title(title_rules["template"], slots)
     store.set_product_flag(args.product, "标题", result.text)
-    optional = ("明星同款", "爆款词")  # 规则表未填时留空，不算缺项
+    optional = ("明星同款", "爆款词")  # rules-seed 未填时留空，不算缺项
     return {"title": result.text, "missing": [m for m in result.missing if m not in optional]}
 
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
@@ -16,7 +17,7 @@ if str(SCRIPTS) not in sys.path:
 
 from base.runner import BaseError, LarkRunner  # noqa: E402
 from base.store import BaseStore, _flt, _link  # noqa: E402
-from core.category import candidates_for  # noqa: E402
+from core import live_catalog  # noqa: E402
 from core.ocr_adapter import adapt_ocr  # noqa: E402
 from ingest.erp_excel import parse_accessory_text, parse_fabric_text  # noqa: E402
 from ingest.folder import (  # noqa: E402
@@ -25,7 +26,6 @@ from ingest.folder import (  # noqa: E402
 
 ROOT = SCRIPTS.parents[1]
 CONFIG = ROOT / "resources" / "config"
-FIELD_RULES = ROOT / "references" / "prep" / "field-rules"
 SHARED = ROOT / "resources" / "shared"
 VISION_LOG = "看图完成"
 CATEGORY_KEY = "类目"
@@ -51,18 +51,43 @@ def binding_path() -> Path:
     return Path(os.environ.get("ANGE_BINDING_FILE") or Path.home() / ".doudian-listing-prep" / "binding.json")
 
 
-def read_binding() -> dict:
+def atomic_write_text(path: Path, text: str) -> None:
+    """原子写文本：同目录唯一临时文件 + os.replace；失败清理临时文件。"""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
     try:
-        data = json.loads(binding_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def read_binding() -> dict:
+    path = binding_path()
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
         return {}
-    return data if isinstance(data, dict) else {}
+    except OSError as exc:
+        raise CliError(f"读不到本机绑定文件 {path}：{exc}。请检查权限，或备份后修复/删除该文件") from exc
+    try:
+        data = json.loads(raw)
+    except ValueError as exc:
+        raise CliError(f"本机绑定文件 {path} 已损坏（JSON 无效）：{exc}。请检查并备份后修复或删除该文件") from exc
+    if not isinstance(data, dict):
+        raise CliError(f"本机绑定文件 {path} 格式无效（应为 JSON 对象）。请检查并备份后修复或删除该文件")
+    return data
 
 
 def write_binding(**values) -> None:
-    path = binding_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({**read_binding(), **values}, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_text(binding_path(),
+                      json.dumps({**read_binding(), **values}, ensure_ascii=False, indent=2))
 
 
 BASE_TITLE = "抖店上新资料准备"
@@ -122,13 +147,32 @@ def resolve_base_token(explicit: str | None, folder: str | None = None,
     active = data.get("active") or {}
     last = data.get("last_batch") or {}
     folder_key = Path(folder).name if folder else None
-    keys = (folder_key, style_code, active.get("folder"), active.get("style_code"),
-            last.get("style_code"))
-    for key in dict.fromkeys(k for k in keys if k):
+    if folder_key or style_code:
+        # 显式给了款式身份：只认该款自己的 Base，绝不回落到别的款（active/last_batch）
+        if folder_key:
+            entry = bases.get(folder_key)
+            if (_base_entry_token(entry)
+                    and (not style_code or not isinstance(entry, dict)
+                         or not entry.get("style_code") or entry.get("style_code") == style_code)):
+                return _base_entry_token(entry)
+        if style_code:
+            entry = bases.get(style_code)
+            if _base_entry_token(entry):
+                return _base_entry_token(entry)
+            for entry in bases.values():
+                if (isinstance(entry, dict) and entry.get("style_code") == style_code
+                        and entry.get("base_token")):
+                    return entry["base_token"]
+        if not bases and data.get("base_token"):
+            return data["base_token"]
+        raise CliError("还没有绑定该款的 Base：先运行 "
+                       "python scripts/prep/cli/bootstrap.py --style-code <款式编码> --folder <款目录>")
+    for key in dict.fromkeys(k for k in (active.get("folder"), active.get("style_code"),
+                                         last.get("style_code")) if k):
         token = _base_entry_token(bases.get(key))
         if token:
             return token
-    code = style_code or active.get("style_code") or last.get("style_code")
+    code = active.get("style_code") or last.get("style_code")
     if code:
         for entry in bases.values():
             if isinstance(entry, dict) and entry.get("style_code") == code and entry.get("base_token"):
@@ -237,40 +281,68 @@ def parts_signature(parts: list[dict]) -> dict[int, list]:
     return {p["index"]: sorted((c["name"], c["percent"]) for c in p["components"]) for p in parts}
 
 
-# ---- 类目 / 字段规则 ----
-def category_index() -> list[dict]:
-    return load_config("categories_index.json")
+# ---- 类目 / 字段规则（实时接口 + 本地缓存） ----
+def _catalog():
+    try:
+        return live_catalog.get_catalog()
+    except live_catalog.LiveError as exc:
+        raise CliError(str(exc)) from exc
+
+
+def _live(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except live_catalog.LiveError as exc:
+        raise CliError(str(exc)) from exc
+
+
+def _product_category_path(store: BaseStore, product_rid: str) -> str | None:
+    get_product = getattr(store, "get_product", None)
+    if not get_product:
+        return None
+    try:
+        product = get_product(product_rid) or {}
+    except Exception:
+        return None
+    raw = product.get("类目")
+    if isinstance(raw, str) and ">" in raw:
+        return " > ".join(p.strip() for p in raw.split(">") if p.strip())
+    return None
 
 
 def category_path(cid: Any) -> str | None:
-    return next((e["path"] for e in category_index() if str(e["category_id"]) == str(cid)), None)
+    if not cid:
+        return None
+    return _live(_catalog().path_for, str(cid))
 
 
 def category_candidates(text: str) -> list[dict]:
-    return candidates_for(text, load_config("category-hints.json"), category_index())
+    return _live(_catalog().candidates_for, text, load_config("category-hints.json"))
 
 
-def _rules_path(cid: str, name: str):
-    """按 category_id 生成的规则优先（同名叶子的取值/必填差异只在 cid 里），叶子名规则只兜底清单外类目。"""
-    by_cid = FIELD_RULES / f"{cid}.json"
-    if by_cid.is_file():
-        return by_cid
-    leaf = FIELD_RULES / f"{name}.json"
-    return leaf if leaf.is_file() else None
+def category_path_for(store: BaseStore, product_rid: str) -> str | None:
+    """商品已定类目的完整路径（实时类目树缓存优先，缺时回退商品表「类目」字段）。"""
+    cid = (store.read_field_rows(product_rid).get(CATEGORY_KEY) or {}).get("值")
+    if not cid:
+        return None
+    return _live(_catalog().path_for, str(cid).strip()) or _product_category_path(store, product_rid)
 
 
 def rules_for(store: BaseStore, product_rid: str) -> tuple[str | None, dict | None]:
-    """按 类目 字段行（cid）取字段规则文件；类目未定或无规则文件返回 (类目名或 None, None)。"""
+    """按 类目 字段行（cid）实时读取字段规则；类目未定或无规则返回 (类目名或 None, None)。"""
     cid = (store.read_field_rows(product_rid).get(CATEGORY_KEY) or {}).get("值")
-    path = category_path(cid) if cid else None
-    if not path:
+    if not cid:
         return None, None
-    name = path.split(" > ")[-1]
-    f = _rules_path(cid, name)
-    if not f:
+    catalog = _catalog()
+    cid = str(cid).strip()
+    path = _live(catalog.path_for, cid) or _product_category_path(store, product_rid)
+    name = path.split(" > ")[-1] if path else None
+    rules = _live(catalog.rules, cid, path)
+    if rules is None:
         return name, None
-    rules = json.loads(f.read_text(encoding="utf-8"))
-    rules["fields"] = rules["fields"] + load_config("rules-seed.json").get("manual_required_fields", [])  # 全类目必填的人工字段，如 包邮
+    rules = dict(rules)
+    rules["fields"] = list(rules.get("fields") or []) + load_config("rules-seed.json").get(
+        "manual_required_fields", [])  # 全类目必填的人工字段，如 包邮
     return name, rules
 
 
@@ -308,13 +380,14 @@ def category_locked(store: BaseStore, product_rid: str) -> bool:
 
 
 def rules_file_for(store: BaseStore, product_rid: str) -> str | None:
-    """类目已定且有字段规则文件时返回相对 Skill 根目录的路径，否则 None。"""
+    """类目已定时把实时字段规则写入本机缓存并返回文件路径，否则 None。"""
     cid = (store.read_field_rows(product_rid).get(CATEGORY_KEY) or {}).get("值")
-    path = category_path(cid) if cid else None
-    if not path:
+    if not cid:
         return None
-    f = _rules_path(cid, path.split(" > ")[-1])
-    return f"references/prep/field-rules/{f.name}" if f else None
+    catalog = _catalog()
+    cid = str(cid).strip()
+    path = _live(catalog.path_for, cid) or _product_category_path(store, product_rid)
+    return _live(catalog.rules_file, cid, path)
 
 
 def backfill_required(store: BaseStore, product_rid: str) -> int:

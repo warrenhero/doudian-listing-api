@@ -117,17 +117,40 @@ def apply_changes(runner: LarkRunner, base_token: str, changes: list[dict]) -> i
     return len(changes)
 
 
-def _create_view(runner: LarkRunner, base_token: str, table: str, view: dict) -> None:
-    def run(cmd: str, *extra: str) -> None:
-        runner.run(["base", cmd, "--base-token", base_token, "--table-id", table, *extra])
+def _view_id_from_result(result: dict) -> str | None:
+    data = (result or {}).get("data")
+    if not isinstance(data, dict):
+        return None
+    candidates = [data]
+    for key in ("view", "data"):
+        if isinstance(data.get(key), dict):
+            candidates.insert(0, data[key])
+    for obj in candidates:
+        for key in ("view_id", "id"):
+            value = obj.get(key)
+            if isinstance(value, str) and value:
+                return value
+    return None
 
-    run("+view-create", "--json", _dump({"name": view["name"], "type": view.get("type", "grid")}))
+
+def _create_view(runner: LarkRunner, base_token: str, table: str, view: dict) -> None:
+    def run(cmd: str, *extra: str) -> dict:
+        return runner.run(["base", cmd, "--base-token", base_token, "--table-id", table, *extra])
+
+    created = run("+view-create", "--json", _dump({"name": view["name"], "type": view.get("type", "grid")}))
+    view_id = _view_id_from_result(created)
+    if not view_id:
+        views = _items(run("+view-list"))
+        view_id = next((v.get("id") or v.get("view_id") for v in views
+                        if (v.get("view_name") or v.get("name")) == view["name"]), None)
+    if not view_id:
+        raise ValueError(f"视图创建后未找到真实 view id: {table}/{view['name']}")
     if view.get("filter"):
-        run("+view-set-filter", "--view-id", view["name"], "--json", _dump(view["filter"]))
+        run("+view-set-filter", "--view-id", view_id, "--json", _dump(view["filter"]))
     if view.get("group"):
-        run("+view-set-group", "--view-id", view["name"], "--json", _dump(view["group"]))
+        run("+view-set-group", "--view-id", view_id, "--json", _dump(view["group"]))
     if view.get("visible_fields"):  # 只露出与核对相关的列，隐藏字段键/必填等无关列
-        run("+view-set-visible-fields", "--view-id", view["name"],
+        run("+view-set-visible-fields", "--view-id", view_id,
             "--json", _dump({"visible_fields": view["visible_fields"]}))
 
 

@@ -8,7 +8,7 @@ def load(name):
  sp=importlib.util.spec_from_file_location(name,HERE/f'{name}.py');m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m);return m
 g=load('draft_guard');b=load('business_rules');old=load('test_draft_guard');chart=load('render_size_chart')
 def customer():
- p=old.packet();r=json.loads((REF/'ange-business-profile.json').read_text());p['customer_profile']=r;p['profile_acceptance']={'enabled':True,'profile':r['profile'],'version':r['version'],'source_ref':'fixture:confirmed-policy','shop':p['shop'],'price_and_code_linkage_disclosed':True,'size_template_confirmed':True,'height_template_confirmed':True};p['skus'][0].update(product_code='001-S',product_code_source_ref='fixture:C2',weight_raw='95-105斤 卡码往小拍',weight_source_ref='fixture:H2');return p
+ p=old.packet();r=json.loads((REF/'ange-business-profile.json').read_text(encoding='utf-8'));p['customer_profile']=r;p['profile_acceptance']={'enabled':True,'profile':r['profile'],'version':r['version'],'source_ref':'fixture:confirmed-policy','shop':p['shop'],'price_and_code_linkage_disclosed':True,'size_template_confirmed':True,'height_template_confirmed':True};p['skus'][0].update(product_code='001-S',product_code_source_ref='fixture:C2',weight_raw='95-105斤 卡码往小拍',weight_source_ref='fixture:H2');return p
 class Rules(unittest.TestCase):
  def test_profile_requires_adoption(self):
   p=customer();p['profile_acceptance']['enabled']=False
@@ -38,6 +38,26 @@ class Rules(unittest.TestCase):
  def test_height_range(self):self.assertEqual(b.apply(customer())['skus'][0]['height_range']['value'],[155,175])
  def test_height_exception_kept(self):
   p=customer();p['skus'][0]['height_range']=old.fact([160,170],'cm');self.assertEqual(b.apply(p)['skus'][0]['height_range']['value'],[160,170])
+ def test_height_exception_invalid_rejected(self):
+  bads=[
+   {'value':[160,170],'unit':'cm'},
+   {'value':[160,170],'unit':'cm','source_ref':''},
+   {'value':[160,170],'source_ref':'fixture:H3'},
+   {'value':[160,170],'unit':'斤','source_ref':'fixture:H3'},
+   {'value':[160],'unit':'cm','source_ref':'fixture:H3'},
+   {'value':[160,165,170],'unit':'cm','source_ref':'fixture:H3'},
+   {'value':'160-170','unit':'cm','source_ref':'fixture:H3'},
+   {'value':[170,160],'unit':'cm','source_ref':'fixture:H3'},
+   {'value':[160,160],'unit':'cm','source_ref':'fixture:H3'},
+   {'value':[float('nan'),170],'unit':'cm','source_ref':'fixture:H3'},
+   {'value':[float('inf'),170],'unit':'cm','source_ref':'fixture:H3'},
+   {'value':[True,170],'unit':'cm','source_ref':'fixture:H3'},
+   {'value':['160','abc'],'unit':'cm','source_ref':'fixture:H3'},
+   {'value':[None,170],'unit':'cm','source_ref':'fixture:H3'},
+  ]
+  for bad in bads:
+   p=customer();p['skus'][0]['height_range']=bad
+   with self.assertRaises(b.RuleError,msg=repr(bad)):b.apply(p)
  def test_no_stock_invented(self):self.assertNotIn('stock',b.apply(customer())['skus'][0])
  def test_range_no_midpoint(self):self.assertEqual(b.weight_range('80–95斤 卡码往小拍'),[80,95])
  def test_range_invalid(self):

@@ -5,16 +5,26 @@ OPS={'source','default','map','template','media_order','size_scope','material_pa
 SCOPES={'global':0,'shop':1,'category':2,'product':3,'sku':4}
 def digest(x):return hashlib.sha256(json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 def validate(r):
+ if not isinstance(r,dict):raise RuleError('规则必须为对象')
  if r.get('op') not in OPS:raise RuleError('未知规则操作，禁止执行自由代码/指令')
  if r.get('scope') not in SCOPES or not r.get('key') or not r.get('source_ref'):raise RuleError('规则身份/范围/证据缺失')
  if r['scope']!='global' and not r.get('scope_value'):raise RuleError('范围未绑定')
- if not isinstance(r.get('conditions',[]),list):raise RuleError('条件必须数组')
- for c in r.get('conditions',[]):
-  if c.get('op') not in ('eq','in','exists','missing') or not c.get('field'):raise RuleError('未知条件')
+ conditions=r.get('conditions',[])
+ if not isinstance(conditions,list):raise RuleError('条件必须数组')
+ for c in conditions:
+  if not isinstance(c,dict) or c.get('op') not in ('eq','in','exists','missing') or not c.get('field'):raise RuleError('未知条件')
  if r['op']=='map' and not isinstance(r.get('mapping'),dict):raise RuleError('映射必须显式字典')
- if r['op']=='media_order' and (not isinstance(r.get('value'),list) or len(set(r['value']))!=len(r['value'])):raise RuleError('图片角色顺序非法')
+ if r['op']=='media_order':
+  values=r.get('value')
+  if not isinstance(values,list):raise RuleError('图片角色顺序非法')
+  try:unique=len(set(values))==len(values)
+  except TypeError:unique=False
+  if not unique:raise RuleError('图片角色顺序非法')
  if r['op']=='size_scope' and r.get('value')!='sale_sku_sizes':raise RuleError('助手范围必须本次实际SKU尺码')
  if r['op']=='material_parts' and (r.get('part_mapping')!={'1':'主面料','2':'里料'} or not r.get('source_field')):raise RuleError('材质编号映射或来源字段未明确')
+ if r['op']=='template':
+  parts=r.get('parts',[])
+  if not isinstance(parts,list) or any(not isinstance(p,dict) for p in parts):raise RuleError('模板分段必须对象数组')
  return r
 def matches(r,ctx,facts):
  if r.get('shop') and ctx.get('shop')!=r['shop']:return False
@@ -33,18 +43,23 @@ def matches(r,ctx,facts):
   if not ok:return False
  return None if unknown else True
 def resolve(rules,ctx,facts):
- out=copy.deepcopy(facts);gaps=[];used=[];settings={};groups={}
+ out=copy.deepcopy(facts);gaps=[];used=[];settings={};groups={};unknown={}
+ rank=lambda r:(SCOPES[r['scope']],r.get('priority',0))
  for r in rules:
   validate(r)
   if r.get('state')!='active' or not r.get('business_confirmed') or not r.get('interpreter_verified'):continue
   if r.get('config_hash')!=digest({k:v for k,v in r.items() if k not in ('config_hash','state','business_confirmed','interpreter_verified')}):gaps.append({'key':r['key'],'kind':'rule_invalid','reason':'规则内容变更需重新确认'});continue
   m=matches(r,ctx,out)
-  if m is None:gaps.append({'key':r['key'],'kind':'fact_missing','reason':'规则条件输入未知'});continue
+  if m is None:
+   gaps.append({'key':r['key'],'kind':'fact_missing','reason':'规则条件输入未知'})
+   unknown.setdefault(r['key'],[]).append(r)
+   continue
   if m:groups.setdefault(r['key'],[]).append(r)
  for key,rs in groups.items():
   if key in facts and facts[key].get('confirmed') is True:continue
-  rs.sort(key=lambda r:(SCOPES[r['scope']],r.get('priority',0)),reverse=True)
-  rank=(SCOPES[rs[0]['scope']],rs[0].get('priority',0));top=[r for r in rs if (SCOPES[r['scope']],r.get('priority',0))==rank]
+  rs.sort(key=rank,reverse=True)
+  top_rank=rank(rs[0]);top=[r for r in rs if rank(r)==top_rank]
+  if any(rank(u)>=top_rank for u in unknown.get(key,[])):continue
   if len(top)!=1:gaps.append({'key':key,'kind':'rule_conflict','reason':'同级规则多条命中'});continue
   r=top[0];v=None;source=None
   if r['op']=='material_parts':

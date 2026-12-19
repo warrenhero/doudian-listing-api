@@ -26,8 +26,6 @@ def _pick(store, code: str | None, folder: str | None) -> dict:
     rows = store._rows("products")
     key = code or (Path(folder).name if folder else None)
     match = [r for r in rows if key and str(r.get("款式键") or "") == key]
-    if not match and len(rows) == 1:
-        match = rows
     if len(match) != 1:
         raise CliError(f"找不到唯一的商品记录（款式编码={key or '未给'}，候选 {len(match)} 条）")
     return match[0]
@@ -51,6 +49,8 @@ def _check_store(args, exec):
 
 def check(args, exec) -> dict:
     """只读查状态；该款还没有 Base 或商品记录时返回 found=false，交给正常流程。"""
+    if not args.base_token:
+        read_binding()  # 绑定文件损坏时直接报 CliError，不当作“该款未建 Base”吞掉
     try:
         store, source = _check_store(args, exec)
         product = _pick(store, args.style_code, args.folder)

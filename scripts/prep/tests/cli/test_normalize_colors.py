@@ -109,12 +109,28 @@ class ColorAliasTableTest(unittest.TestCase):
 
 
 class CapabilityTest(unittest.TestCase):
-    def test_reads_color_dimension_and_limits(self):
-        from cli.normalize_colors import color_capability
-        cat = {"spec": {"dimensions": [{"name": "颜色分类", "allow_custom": True, "values": [{"name": "黑色"}]}],
-                        "limits": {"disable_add": True}}}
-        self.assertEqual(color_capability(cat),
+    def test_reads_color_dimension_from_live_update_rule(self):
+        from core.live_catalog import color_capability_from_rule
+        rule = {"product_spec_rule": {"support_property_diy": True, "required_spec_details": [
+            {"sell_property_name": "颜色分类", "support_diy": True,
+             "property_values": [{"sell_property_value_name": "黑色"}]},
+            {"sell_property_name": "尺码大小", "support_diy": False, "property_values": []}]}}
+        self.assertEqual(color_capability_from_rule(rule),
+                         {"options": {"黑色"}, "allow_custom": True, "disable_add": False})
+
+    def test_disable_add_when_support_property_diy_is_false(self):
+        from core.live_catalog import color_capability_from_rule
+        rule = {"product_spec_rule": {"support_property_diy": False, "required_spec_details": [
+            {"sell_property_name": "颜色分类", "support_diy": True,
+             "property_values": [{"sell_property_value_name": "黑色"}]}]}}
+        self.assertEqual(color_capability_from_rule(rule),
                          {"options": {"黑色"}, "allow_custom": True, "disable_add": True})
+
+    def test_missing_color_dimension_returns_none(self):
+        from core.live_catalog import color_capability_from_rule
+        rule = {"product_spec_rule": {"required_spec_details": [
+            {"sell_property_name": "尺码大小", "property_values": []}]}}
+        self.assertIsNone(color_capability_from_rule(rule))
 
 
 class ResolveCategoryTest(unittest.TestCase):

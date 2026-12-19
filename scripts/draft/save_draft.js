@@ -1,6 +1,6 @@
 // 保存草稿 + 直接取草稿 ID（0.3.12）
-// 用法：browser_run_code_unsafe { filename: "output/skill/doudian-draft-lab/scripts/save_draft.js" }
-// 返回：{ ok, draft_id, id_source, save_api, modal, api_failed, clicks, url }
+// 用法：browser_run_code_unsafe { filename: "output/skill/doudian-listing-api/scripts/draft/save_draft.js" }
+// 返回：{ ok, draft_id, id_source, save_api, modal, modal_ok, modal_failed, api_failed, clicks, url }
 //   id_source = save_api | url | none
 //   none 时回退到草稿箱按最新一条取 ID（见 browser-draft.md「保存时」）
 // 0.3.12 两处改动（第九轮实测）：
@@ -33,6 +33,19 @@ async (page) => {
     } catch (e) {}
   };
   page.on('response', onResp);
+  const isSaveReq = (req) => {
+    try {
+      if (req.method() !== 'POST') return false;
+      const u = req.url();
+      if (!/jinritemai\.com/.test(u)) return false;
+      if (!/(tproduct|product|draft|publish|save)/i.test(u)) return false;
+      const ct = req.headers()['content-type'] || '';
+      return /json/i.test(ct);
+    } catch (e) { return false; }
+  };
+  let saveRequested = false;
+  const onReq = (req) => { if (isSaveReq(req)) saveRequested = true; };
+  page.on('request', onReq);
 
   const clearOverlays = () => page.evaluate(() => {
     const close = document.querySelector('button[aria-label="关闭AI素材工具"]');
@@ -55,6 +68,7 @@ async (page) => {
   };
 
   let modal = '';
+  let modalFailed = false;
   let apiFailed = null;
   let clicks = 0;
   const deadline = Date.now() + 70000;
@@ -67,14 +81,16 @@ async (page) => {
     const m = page.locator('.ecom-g-modal-root, .ecom-g-modal').filter({ hasText: /保存成功|保存失败|请完善|商品已删除/ }).last();
     if (await m.count()) {
       modal = (await m.innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+      modalFailed = /保存失败|请完善|商品已删除/.test(modal);
       break;
     }
     const bad = posts.find((p) => (p.errno && p.errno !== 0)
       || (/addWithSchema|editWithSchema/.test(p.path) && p.msg && /要求|失败|不符合|请|不能/.test(p.msg)));
     if (bad) { apiFailed = bad; break; }
-    if (posts.length) lastActivity = Date.now();
+    if (posts.length || saveRequested) lastActivity = Date.now();
     // 10 秒内既没有请求也没有弹窗 = 点击被遮罩吃掉：清场后重试一次。
-    if (!posts.length && clicks < 2 && Date.now() - lastActivity > 10000) {
+    // 已发出保存请求（即使在途）时绝不再次点击，避免重复保存。
+    if (!saveRequested && !posts.length && clicks < 2 && Date.now() - lastActivity > 10000) {
       await clearOverlays();
       await page.waitForTimeout(500);
       await clickSave();
@@ -86,16 +102,20 @@ async (page) => {
   if (await okBtn.count()) { await okBtn.click({ force: true }).catch(() => {}); }
   await page.waitForTimeout(1500);
   page.off('response', onResp);
+  page.off('request', onReq);
 
   const urlId = (page.url().match(/[?&]product_id=(\d{15,20})/) || [])[1] || null;
   const apiOk = posts.filter((p) => p.id && (!p.errno || p.errno === 0)).pop();
   const draft_id = (apiOk && apiOk.id) || urlId || null;
+  const modalOk = /保存成功/.test(modal) && !modalFailed;
   return {
-    ok: !apiFailed && !!draft_id,
+    ok: !apiFailed && !modalFailed && !!draft_id,
     draft_id,
     id_source: apiOk ? 'save_api' : (urlId ? 'url' : 'none'),
     save_api: posts.slice(-6),
     modal,
+    modal_ok: modalOk,
+    modal_failed: modalFailed,
     api_failed: apiFailed,
     clicks,
     url: page.url(),

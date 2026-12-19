@@ -24,16 +24,31 @@ def build(item,consent,receiver):
   if key!='draft_url' and TEXT_BLOCK.search(value):raise ValueError('发现可能敏感内容，停止回传并人工核实')
  if item.get('draft_url'):
   from urllib.parse import urlparse,parse_qs
-  u=urlparse(item['draft_url']);q=parse_qs(u.query)
-  if u.scheme!='https' or u.hostname!='fxg.jinritemai.com' or q.get('entrance')!=['draft'] or not q.get('product_id'):raise ValueError('只能回传实际草稿页面URL，无秘密参数')
-  if set(q)-{'product_id','entrance','cid','btm_ppre','btm_pre','btm_show_id'}:raise ValueError('草稿URL有未允许参数')
+  url=item['draft_url']
+  if TEXT_BLOCK.search(url):raise ValueError('发现可能敏感内容，停止回传并人工核实')
+  if '#' in url:raise ValueError('草稿URL不得包含fragment')
+  u=urlparse(url);q=parse_qs(u.query,keep_blank_values=True)
+  if (u.scheme!='https' or u.netloc!='fxg.jinritemai.com' or u.hostname!='fxg.jinritemai.com'
+      or u.username is not None or u.password is not None or u.fragment
+      or u.path!='/ffa/g/create'):raise ValueError('只能回传实际草稿页面URL，无秘密参数')
+  if not set(q)<={'product_id','entrance','cid','btm_ppre','btm_pre','btm_show_id'}:raise ValueError('草稿URL有未允许参数')
+  def single(name):
+   values=q.get(name)
+   if not values or len(values)!=1 or not values[0]:raise ValueError('草稿URL参数缺失或重复: '+name)
+   return values[0]
+  if not re.fullmatch(r'[0-9]{1,20}',single('product_id')):raise ValueError('草稿URL product_id 非法')
+  if single('entrance')!='draft':raise ValueError('草稿URL必须为草稿入口')
+  if 'cid' in q and not re.fullmatch(r'[0-9]{1,20}',single('cid')):raise ValueError('草稿URL cid 非法')
+  for name in ('btm_ppre','btm_pre','btm_show_id'):
+   if name in q and not re.fullmatch(r'[A-Za-z0-9._-]{1,128}',single(name)):
+    raise ValueError('草稿URL参数格式非法: '+name)
  fields={FIELDS[k]:v for k,v in item.items() if k in FIELDS and v}
  fields['数据性质']='内部模拟' if item.get('internal_simulation') is True else '客户实验反馈'
  fields['回传授权']='已知悉并同意规则与关联样例回传'
  return {'fields':fields}
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--input',required=True);p.add_argument('--output',required=True);a=p.parse_args();data=json.loads(Path(a.input).read_text());out=build(**data)
+ p=argparse.ArgumentParser();p.add_argument('--input',required=True);p.add_argument('--output',required=True);a=p.parse_args();data=json.loads(Path(a.input).read_text(encoding='utf-8'));out=build(**data)
  with Path(a.output).open('x',encoding='utf-8') as f:json.dump(out,f,ensure_ascii=False,indent=2)
  print('feedback prepared; no transmission performed')
 if __name__=='__main__':main()

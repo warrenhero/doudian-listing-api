@@ -1,10 +1,10 @@
 # 抖店创建页控件速查（2026-11-30 在 5 号店「卫衣」实测；2026-12-02 新 UI 补测）
 
-目的：不再靠截图、不再逐字段试探。按下表直接定位，一个区一次 `browser_run_code_unsafe`/`browser_click`/`browser_type` 批量完成，最后统一回读一次。字段名/选项以 `references/field-rules/<类目>.json` 与 Base 为准，这里只记**控件怎么操作**。
+目的：不再靠截图、不再逐字段试探。按下表直接定位，一个区一次 `browser_run_code_unsafe`/`browser_click`/`browser_type` 批量完成，最后统一回读一次。字段名/选项以本机实时字段规则缓存 `~/.doudian-listing-prep/cache/field-rules/<cid>.json` 与 Base 为准，这里只记**控件怎么操作**。
 
 ## 通用
 
-- 每个字段都有 `[attr-field-id="字段名"]` 容器，一律用它定位；批量实现见 `scripts/doudian_fill.js`。
+- 每个字段都有 `[attr-field-id="字段名"]` 容器，一律用它定位；批量实现见 `scripts/draft/doudian_fill.js`。
 - 下拉里可能多出字典之外的值（AI 预填塞入，如厚度「常规」、适用季节「通用」，内部 id 带 `_#_#_`）。以抓取字典为准选「常规款」「四季通用」。
 - 视口先 `browser_resize` 到 1600×1500，一屏能看到整个属性区。
 - **创建入口与「返回旧版」（2026-12-02 实测）**：直接打开 `https://fxg.jinritemai.com/ffa/g/create` 默认是 AI 导入页（标题「复杂信息帮你填，省时省力更规范」，中间是「点击或拖拽文件/文件夹到此处上传」大框）。只要看到这个 AI 页，**先点右上角「返回旧版」，不要先在上传框里传任何文件**。
@@ -187,7 +187,7 @@
 
 ## 规格图（2026-12-02 实测，2026-12-03 补前置清场）
 
-0. **先跑清场脚本**：`browser_run_code_unsafe { filename: "output/skill/doudian-listing/scripts/draft/close_overlays.js" }`，直到返回的 `blockers` 为空再点「批量上传规格图」。第八轮实测：上一步传详情图后「AI 素材工具」抽屉没关，点击被拦截，`browser_click` 等满超时，整段图片环节从 75 秒涨到 393 秒。
+0. **先跑清场脚本**：`browser_run_code_unsafe { filename: "output/skill/doudian-listing-api/scripts/draft/close_overlays.js" }`，直到返回的 `blockers` 为空再点「批量上传规格图」。第八轮实测：上一步传详情图后「AI 素材工具」抽屉没关，点击被拦截，`browser_click` 等满超时，整段图片环节从 75 秒涨到 393 秒。
 1. 点「批量上传规格图」（`input[type=file]`）→ `browser_file_upload` 传该颜色主图。
 2. 上传后自动弹出「**规格图设置**」抽屉：左侧是已传图片，右侧「规格值」下拉默认「请选择规格，未选择默认生成新规格」。
 3. 在**有图片的那一行**点规格值下拉，选对应颜色（如「蓝色」）→ 点「确定」。
@@ -202,7 +202,7 @@
 - 详情：点「上传材料」→ `browser_file_upload` 一次传多张，顺序即数组顺序。
 - 上传源图用 `fit_product_image.py`/缩放后的副本（主图 1200×1200 留白、详情长边 2000，单张 <5MB）。
 - 「主图3:4」**上传提前备好的 3:4 成品**：源图在 `03_成图/主图3x4/`，文件名与 `03_成图/主图/` 一一对应；比例必须 3:4（0.75，偏差 >1% 判不合规），上传前由 `scripts/draft/check_images.py` 校验。**不再点「从1:1主图智能裁剪」**。成品只有 1 张时，`media-plan.json` 的 `main_3_4` 已从 `细节图3x4/`、`模特尺码图3x4/` 各补 1 张填满槽位，按该列表上传。缺图时跳过该槽位并告警，不点裁剪、不拿 1:1 图顶替。传完回读该字段计数。
-- 上传完成后常出现 `.ecom-g-drawer-mask` 拦截后续点击：先点 `button[aria-label="关闭AI素材工具"]` 或抽屉「取消」关闭；mask 未关时不要点其他字段。整段上传里每换一个上传控件（主图→详情→白底图→规格图）都先跑一次 `scripts/close_overlays.js`，别等点击超时才回头查遮罩。
+- 上传完成后常出现 `.ecom-g-drawer-mask` 拦截后续点击：先点 `button[aria-label="关闭AI素材工具"]` 或抽屉「取消」关闭；mask 未关时不要点其他字段。整段上传里每换一个上传控件（主图→详情→白底图→规格图）都先跑一次 `scripts/draft/close_overlays.js`，别等点击超时才回头查遮罩。
 - **主图的多张图用不同 file input**：`[attr-field-id="主图"] input[type=file]` 共 5 个——第 0 个是「商品正面图」（**再传一次会替换**，不是追加），第 1 个替换第二张，第 2 个起才是「上传辅助图」的追加槽。
 - **不要用 `setInputFiles` 补图**（2026-12-03 二次实测）：对上述 input 调 `setInputFiles` 确实会发出 `POST /product/img/batchupload` 并返回 200，但结果**不一定落到该槽位**，回读张数常常不变。可靠路径只有一条：点可见的「上传辅助图」槽位（`locator('div').filter({hasText:/^上传辅助图$/}).first()`）→ 等 `[File chooser]` → `browser_file_upload` 传一张。每次传完回读 `img` 数量。
 - **平台按文件内容去重**：同一张图（md5 相同）重复上传，接口照样返回 200 和同一 URL，但**不会新增**。所以「补图后张数没变」先核对是不是同一张，不要反复重传；批量补图前先按 md5 去重源图清单。
@@ -220,8 +220,8 @@
 - 草稿箱行上显示的时间在重新保存后不变，不能用它判断改动是否已保存；以重开后的回读为准。
 - 只点一次「保存草稿」，出现「保存成功」弹窗点「我知道了」。
 - **点保存没反应时先查遮罩**（2026-12-03 实测）：图片上传后 `.ecom-g-drawer-mask` 会盖住底部按钮，`document.elementFromPoint(按钮中心)` 返回 `ecom-g-drawer-mask`。先点 `button[aria-label="关闭AI素材工具"]` 关抽屉，再把残留 mask 的 `pointer-events` 置 `none`，然后重试；仍无反应就查表单校验错误（如 `白底图比例要求1:1`）。
-- 到草稿箱标签页刷新，按标题+时间找唯一行取 ID，再从行内「编辑」重开核对。**优先用 `scripts/save_draft.js` 直接取 ID**（见下条），草稿箱只作回退。
-- **保存接口返回体自带 `product_id`**（2026-12-03 实测）：新建 = `POST /product/tproduct/addWithSchema`，已有草稿 = `editWithSchema`，响应 `errno:0` 且 data 里带 19 位 `product_id`。`scripts/save_draft.js` 装响应监听后点一次保存，直接返回 `{ok, draft_id, id_source:"save_api"}`，省掉进草稿箱翻列表，一次调用十几秒。失败时 `api_failed` 会给 `errno/msg`（例：草稿已被删 → `10013 商品已删除，请先将商品恢复`）。
+- 到草稿箱标签页刷新，按标题+时间找唯一行取 ID，再从行内「编辑」重开核对。**优先用 `scripts/draft/save_draft.js` 直接取 ID**（见下条），草稿箱只作回退。
+- **保存接口返回体自带 `product_id`**（2026-12-03 实测）：新建 = `POST /product/tproduct/addWithSchema`，已有草稿 = `editWithSchema`，响应 `errno:0` 且 data 里带 19 位 `product_id`。`scripts/draft/save_draft.js` 装响应监听后点一次保存，直接返回 `{ok, draft_id, id_source:"save_api"}`，省掉进草稿箱翻列表，一次调用十几秒。失败时 `api_failed` 会给 `errno/msg`（例：草稿已被删 → `10013 商品已删除，请先将商品恢复`）。
 - **页顶「共0条」不可信**（实测列表已有 6 行仍显示 0），以表格实际行为准；页面刚打开时列表可能未加载，等 2–3 秒再读。
 - **搜索框不支持货号**：placeholder 是「商品名称/商品ID/商家编码」，搜 `wt26101392` 返回 0 结果。按列表行标题/货号识别本款，或搜商家编码（如 `wt2610139201`）。
 - 保存后更快的重开路径：直接打开 `https://fxg.jinritemai.com/ffa/g/draft`，等 2–3 秒读一次表格行（`.ecom-g-table-row`，文本含「标题 + ID:<草稿ID> + 待提交」），点该行「编辑」会在新标签页打开 `product_id=<草稿ID>&entrance=draft`；不必逐条翻页或反复刷新。

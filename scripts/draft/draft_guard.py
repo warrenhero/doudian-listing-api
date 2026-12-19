@@ -26,7 +26,7 @@ def number(value, integer=False, minimum=None):
     return str(n)
 
 def evidence(fact):
-    return isinstance(fact, dict) and present(fact.get('source_ref')) and fact.get('origin') in ('customer', 'customer_confirmed', 'approved_warehouse') and fact.get('nature') == 'real'
+    return isinstance(fact, dict) and present(fact.get('source_ref')) and fact.get('origin') in ('customer', 'customer_confirmed', 'approved_warehouse') and fact.get('nature') == 'real' and fact.get('confirmed') is not False
 
 def rule_content(rule):
     return {k:v for k,v in rule.items() if k not in ('approved_hash', 'business_confirmed', 'technical_verified', 'status', 'reviewer')}
@@ -273,7 +273,7 @@ def verify(expected, actual):
 
 def main():
     a=argparse.ArgumentParser();a.add_argument('action',choices=['plan','verify','resume']);a.add_argument('--input',required=True);a.add_argument('--output',required=True);p=a.parse_args()
-    data=json.loads(Path(p.input).read_text())
+    data=json.loads(Path(p.input).read_text(encoding='utf-8'))
     out=plan(data) if p.action=='plan' else verify(**data) if p.action=='verify' else {'decision':resume(**data)}
     target=Path(p.output)
     with target.open('x',encoding='utf-8') as f:json.dump(out,f,ensure_ascii=False,indent=2)

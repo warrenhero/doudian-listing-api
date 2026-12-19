@@ -100,6 +100,21 @@ class Tests(unittest.TestCase):
  def test_unapproved_mapping_gap(self):
   p=packet();p['facts']['neck']['mapping']={'status':'candidate'}
   self.assertNotIn('neck',[x['field'] for x in g.plan(p)['allowed_fields']])
+ def test_confirmed_false_field_not_evidence(self):
+  p=packet();p['facts']['note']['confirmed']=False
+  out=g.plan(p)
+  self.assertNotIn('note',[x['field'] for x in out['allowed_fields']])
+  self.assertTrue(any(x['field']=='note' for x in out['gaps']))
+ def test_confirmed_true_or_default_field_still_evidence(self):
+  for confirmed in (None,True):
+   p=packet()
+   if confirmed is not None:p['facts']['note']['confirmed']=confirmed
+   self.assertIn('note',[x['field'] for x in g.plan(p)['allowed_fields']])
+ def test_confirmed_false_sku_fact_not_evidence(self):
+  p=packet();p['skus'][0]['price']['confirmed']=False
+  out=g.plan(p)
+  self.assertNotIn('price',out['skus'][0])
+  self.assertTrue(any(x['field'].startswith('SKU:') and x['field'].endswith(':price') for x in out['gaps']))
  def test_approved_mapping(self):
   p=packet();r={'status':'approved','business_confirmed':True,'technical_verified':True,'reviewer':'fixture-user','shop':p['shop'],'category':p['category'],'field':'neck','context_hash':'ctx','mapping':{'一般领':'圆领'}};r['approved_hash']=g.digest(g.rule_content(r));p['facts']['neck']=fact('一般领');p['facts']['neck']['mapping']=r
   self.assertIn('neck',[x['field'] for x in g.plan(p)['allowed_fields']])
@@ -139,9 +154,9 @@ class Tests(unittest.TestCase):
   content='\n'.join(p.read_text(encoding='utf-8') for p in files)
   self.assertNotIn('/Users/',content)
   self.assertNotIn('reczz',content)
-  receiver=json.loads((REF/'feedback-receiver.json').read_text())
+  receiver=json.loads((REF/'feedback-receiver.json').read_text(encoding='utf-8'))
   self.assertTrue(receiver['no_customer_base_binding'])
   self.assertFalse(receiver['default_enabled'])
  def test_schema_primary(self):
-  schema=json.loads((REF/'lab-base-schema.json').read_text());self.assertTrue(all(t['fields'][0]['type']=='text' for t in schema['tables'].values()))
+  schema=json.loads((REF/'lab-base-schema.json').read_text(encoding='utf-8'));self.assertTrue(all(t['fields'][0]['type']=='text' for t in schema['tables'].values()))
 if __name__=='__main__':unittest.main(verbosity=2)

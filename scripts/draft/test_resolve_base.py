@@ -71,6 +71,20 @@ class ResolveBaseTest(unittest.TestCase):
         Path(self.file).write_text("{}", encoding="utf-8")
         self.assertEqual(run(self.file).returncode, 1)
 
+    def test_legacy_token_not_used_when_per_product_bases_exist(self):
+        Path(self.file).write_text(json.dumps({
+            "base_token": "bas_legacy",
+            "bases": {"wt1": {"style_code": "wt1", "base_token": "bas_1"}}}), encoding="utf-8")
+        self.assertEqual(run(self.file).returncode, 1)
+
+    def test_unbound_explicit_style_does_not_fall_back_to_last_batch_or_legacy(self):
+        Path(self.file).write_text(json.dumps({
+            "bases": {"wt1": {"style_code": "wt1", "base_token": "bas_1"}},
+            "base_token": "bas_legacy",
+            "last_batch": {"style_code": "wt1", "base_token": "bas_1"}}), encoding="utf-8")
+        p = run(self.file, "--style-code", "wt2", "--folder", "/x/wt2")
+        self.assertEqual(p.returncode, 1, p.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

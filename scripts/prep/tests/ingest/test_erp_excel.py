@@ -3,9 +3,11 @@ import os
 import tempfile
 import unittest
 import warnings
+from unittest import mock
 
 from openpyxl import Workbook
 
+from ingest import erp_excel
 from ingest.erp_excel import ErpFormatError, parse_accessory_text, parse_erp_workbook, parse_fabric_text
 
 SKILL_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
@@ -90,6 +92,85 @@ class TestParse(ErpFixtureCase):
         self.save([[None, "S1", "A01", "裙", "x", "黑色;S", "裙", "灰色", "XL "]], headers=headers)
         sku = parse_erp_workbook(self.path, load_mapping())[0]["skus"][0]
         self.assertEqual((sku["color"], sku["size"]), ("灰色", "XL"))
+
+
+class TestSheetSelection(ErpFixtureCase):
+    def save_book(self, sheets):
+        wb = Workbook()
+        for i, (title, rows) in enumerate(sheets):
+            ws = wb.active if i == 0 else wb.create_sheet()
+            ws.title = title
+            for row in rows:
+                ws.append(row)
+        wb.save(self.path)
+        return self.path
+
+    def test_active_empty_uses_unique_other_sheet_with_required_headers(self):
+        self.save_book([
+            ("封面", []),
+            ("商品资料", [HEADERS, [None, "S1", "A01", "裙", "100%棉", "黑色;S", "裙"]]),
+        ])
+        res = parse_erp_workbook(self.path, load_mapping())
+        self.assertEqual(len(res), 1)
+        self.assertEqual(res[0]["style_code"], "S1")
+        self.assertEqual(res[0]["skus"][0]["merchant_code"], "A01")
+
+    def test_active_missing_required_column_uses_unique_candidate(self):
+        self.save_book([
+            ("封面", [["说明", "值"], ["x", "y"]]),
+            ("商品资料", [HEADERS, [None, "S2", "A02", "裙", "100%棉", "黑色;M", "裙"]]),
+        ])
+        res = parse_erp_workbook(self.path, load_mapping())
+        self.assertEqual(res[0]["style_code"], "S2")
+
+    def test_multiple_candidate_sheets_raise_with_names(self):
+        row = [None, "S1", "A01", "裙", "100%棉", "黑色;S", "裙"]
+        self.save_book([
+            ("封面", [["说明", "值"]]),
+            ("商品A", [HEADERS, row]),
+            ("商品B", [HEADERS, row]),
+        ])
+        with self.assertRaises(ErpFormatError) as ctx:
+            parse_erp_workbook(self.path, load_mapping())
+        msg = str(ctx.exception)
+        self.assertIn("多个", msg)
+        self.assertIn("唯一", msg)
+        self.assertIn("商品A", msg)
+        self.assertIn("商品B", msg)
+
+    def test_no_candidate_keeps_active_missing_column_error(self):
+        headers = [h for h in HEADERS if h != "商品编码"]
+        self.save_book([
+            ("封面", [headers, [None, "S1", "裙", "100%棉", "黑色;S", "裙"]]),
+            ("其他", [["名称", "值"]]),
+        ])
+        with self.assertRaises(ErpFormatError) as ctx:
+            parse_erp_workbook(self.path, load_mapping())
+        msg = str(ctx.exception)
+        self.assertIn("缺少必需列", msg)
+        self.assertIn("商品编码", msg)
+
+    def test_too_many_rows_raises(self):
+        self.save([[None, "S1", "A01", "裙", "100%棉", "黑色;S", "裙"]])
+        with mock.patch.object(erp_excel, "MAX_ROWS", 1):
+            with self.assertRaises(ErpFormatError) as ctx:
+                parse_erp_workbook(self.path, load_mapping())
+        msg = str(ctx.exception)
+        self.assertIn("过大", msg)
+        self.assertIn("上限", msg)
+
+    def test_too_many_columns_raises(self):
+        wb = Workbook()
+        ws = wb.active
+        ws.append(HEADERS)
+        ws.append([None, "S1", "A01", "裙", "100%棉", "黑色;S", "裙"])
+        ws.cell(row=1, column=erp_excel.MAX_COLUMNS + 1, value="备注")
+        wb.save(self.path)
+        with self.assertRaises(ErpFormatError) as ctx:
+            parse_erp_workbook(self.path, load_mapping())
+        msg = str(ctx.exception)
+        self.assertIn("过大", msg)
+        self.assertIn("上限", msg)
 
 
 class TestRealSamples(unittest.TestCase):

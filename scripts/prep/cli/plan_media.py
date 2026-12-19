@@ -17,7 +17,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cli._common import COMMON_DIR, IDENTIFY_DIR, SHARED, CliError, load_config, make_store, run  # noqa: E402
+from cli._common import (COMMON_DIR, IDENTIFY_DIR, SHARED, CliError, atomic_write_text,  # noqa: E402
+                         load_config, make_store, run)
 from cli.generate_title import material_of  # noqa: E402
 from core.care import pick_care_images  # noqa: E402
 from core.media_plan import plan_media  # noqa: E402
@@ -62,6 +63,16 @@ def common_image(folder: str, use: str) -> Path | None:
     return p if p.is_file() else None
 
 
+def care_roots(folder: str) -> list[Path]:
+    """养护图候选目录：_通用图/养护图 优先，缺项回退 resources/shared/养护图。"""
+    roots = []
+    root = common_root(folder)
+    if root:
+        roots.append(root / "养护图")
+    roots.append(SHARED / "养护图")
+    return roots
+
+
 def build(args, exec) -> dict:
     if not os.path.isdir(args.folder):
         raise CliError(f"项目文件夹不存在或不是目录: {args.folder}")
@@ -69,17 +80,15 @@ def build(args, exec) -> dict:
     material = material_of(store, args.product)
     care = pick_care_images(material, load_config("care-map.json"))
     shared = {use: str(p) for use in COMMON_FILES if (p := common_image(args.folder, use))}
-    care_root = common_root(args.folder) / "养护图" if common_root(args.folder) else None
     colors = list(dict.fromkeys(
         c for r in store.read_skus(args.product) if (c := _one(r.get("颜色")))
     ))
     plan = plan_media(validate_folder(args.folder).images, care, shared,
-                      care_root=care_root, colors=colors)
+                      care_roots=care_roots(args.folder), colors=colors)
 
     out_dir = Path(args.folder) / IDENTIFY_DIR
-    out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "media-plan.json"
-    path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_text(path, json.dumps(plan, ensure_ascii=False, indent=2))
 
     note = ("跳过: " + "、".join(plan["skipped"])) if plan["skipped"] else ""
     if not plan["main"]:
