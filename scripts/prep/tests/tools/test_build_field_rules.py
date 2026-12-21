@@ -9,6 +9,7 @@ KLASS = json.loads((SKILL / "resources" / "config" / "klass-map.json").read_text
 CATEGORY = SKILL.parents[2] / "docs" / "抖店字段" / "template" / "categories" / "1000003351.json"
 
 
+@unittest.skipUnless(CATEGORY.is_file(), f"缺少本地类目样例（不在仓库内）: {CATEGORY}")
 class BuildFieldRulesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

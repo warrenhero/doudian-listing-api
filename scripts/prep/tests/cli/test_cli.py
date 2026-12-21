@@ -848,6 +848,10 @@ class BindingTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         self.addCleanup(shutil.rmtree, self.tmp, True)
+        live = live_catalog.LiveCatalog(cli=FakeDoudian(), cache_dir=Path(self.tmp) / "cache")
+        live_patcher = mock.patch.object(live_catalog, "get_catalog", return_value=live)
+        live_patcher.start()
+        self.addCleanup(live_patcher.stop)
 
     def bound(self):
         return json.loads(Path(self.binding).read_text(encoding="utf-8"))
@@ -1339,6 +1343,10 @@ class RerunTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         self.addCleanup(shutil.rmtree, self.tmp, True)
+        live = live_catalog.LiveCatalog(cli=FakeDoudian(), cache_dir=Path(self.tmp) / "cache")
+        live_patcher = mock.patch.object(live_catalog, "get_catalog", return_value=live)
+        live_patcher.start()
+        self.addCleanup(live_patcher.stop)
         self.fake = CliFake()
         self.folder = make_folder(self.tmp)
         code, out, err = cli("ingest_erp", ["--base-token", TOKEN, "--folder", self.folder,
