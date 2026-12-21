@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest pillow openpyxl
+
+      - name: Run A-stage tests
+        env:
+          PYTHONUTF8: "1"
+        working-directory: scripts/prep
+        run: python -m pytest tests -q
+
+      - name: Run B-stage tests
+        env:
+          PYTHONUTF8: "1"
+        working-directory: scripts/draft
+        run: python -m pytest . -q
+
+      - name: Package skill
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist/doudian-listing-api
+          git archive --format=tar HEAD | tar -x -C dist/doudian-listing-api
+          rm -rf dist/doudian-listing-api/.github dist/doudian-listing-api/docs
+          python -c "import os, shutil; tag = os.environ['TAG']; shutil.make_archive(f'dist/doudian-listing-api-{tag}', 'zip', root_dir='dist', base_dir='doudian-listing-api')"
+          python -c "import glob, zipfile; z = zipfile.ZipFile(glob.glob('dist/*.zip')[0]); names = z.namelist(); assert 'doudian-listing-api/SKILL.md' in names; assert not any(n.startswith(('doudian-listing-api/.github', 'doudian-listing-api/docs')) for n in names); print(len(names), 'files packaged')"
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" "dist/doudian-listing-api-${TAG}.zip" \
+            --title "doudian-listing-api ${TAG}" \
+            --generate-notes

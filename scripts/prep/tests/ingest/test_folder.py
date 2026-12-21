@@ -468,5 +468,67 @@ class ErpStyleCodeTest(unittest.TestCase):
         self.assertIsNone(erp_style_code(self.root, lambda p, m: [style("wt7")], {}))
 
 
+class RawFallbackTest(FolderCase):
+    def base(self):
+        self.touch("01_原始资料/商品资料.xlsx")
+
+    def write_identify(self, data, name="识别清单_20261221-01.json"):
+        rel = f"02_图片处理/01_识别/{name}"
+        self.touch(rel)
+        with open(os.path.join(self.root, *rel.split("/")), "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+
+    def test_purposes_format_and_unknown_skipped(self):
+        self.base()
+        for n in ("MAIN.JPG", "D.JPG", "W.JPG", "BAD.JPG"):
+            self.touch(f"01_原始资料/{n}")
+        self.write_identify({"purposes": {"MAIN.JPG": "main", "D.JPG": "detail",
+                                           "W.JPG": "wash_label", "BAD.JPG": "unknown"}})
+        r = self.run_validate()
+        self.assertEqual(r.images["主图"], ["01_原始资料/MAIN.JPG"])
+        self.assertEqual(r.images["细节图"], ["01_原始资料/D.JPG"])
+        self.assertEqual(r.images["水洗标"], ["01_原始资料/W.JPG"])
+        self.assertNotIn("01_原始资料/BAD.JPG", sum(r.images.values(), []))
+        self.assertTrue(any("未识别" in w for w in r.warnings))
+
+    def test_adapted_layer_used_when_final_empty_and_final_wins(self):
+        self.base()
+        self.touch("01_原始资料/MAIN.JPG")
+        self.touch("02_图片处理/04_加工中间/适配/主图/01_主图.jpg")
+        self.write_identify({"purposes": {"MAIN.JPG": "main"}})
+        r = self.run_validate()
+        self.assertEqual(r.images["主图"], ["02_图片处理/04_加工中间/适配/主图/01_主图.jpg"])
+        self.assertTrue(any("适配" in w for w in r.warnings))
+        self.touch("03_成图/主图/01_主图.jpg")
+        r2 = self.run_validate()
+        self.assertEqual(r2.images["主图"], ["03_成图/主图/01_主图.jpg"])
+
+    def test_adapted_spec_flat_files_collected(self):
+        self.base()
+        self.touch("02_图片处理/04_加工中间/适配/规格图/蓝色.jpg")
+        self.write_identify({"purposes": {}})
+        r = self.run_validate()
+        self.assertEqual(r.images["规格图"], ["02_图片处理/04_加工中间/适配/规格图/蓝色.jpg"])
+
+    def test_raw_image_purposes_and_list_raw_images(self):
+        self.base()
+        for n in ("A.jpg", "白底图_1.jpg", "X.jpg"):
+            self.touch(f"01_原始资料/{n}")
+        self.write_identify({"purposes": {"A.jpg": "main", "X.jpg": "unknown"}})
+        from ingest.folder import list_raw_images, raw_image_purposes
+        self.assertEqual(list_raw_images(self.root), ["A.jpg", "X.jpg", "白底图_1.jpg"])
+        self.assertEqual(raw_image_purposes(self.root),
+                         {"A.jpg": "主图", "X.jpg": "", "白底图_1.jpg": "白底图"})
+
+    def test_has_final_images_and_erp_styles(self):
+        from ingest.folder import erp_styles, has_final_images
+        self.base()
+        self.assertFalse(has_final_images(self.root))
+        self.touch("03_成图/白底图/白底图.jpg")
+        self.assertTrue(has_final_images(self.root))
+        styles = erp_styles(self.root, lambda p, m: [style("wt7")], {})
+        self.assertEqual(styles[0]["style_code"], "wt7")
+
+
 if __name__ == "__main__":
     unittest.main()

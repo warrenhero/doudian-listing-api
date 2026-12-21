@@ -5,7 +5,7 @@ description: 抖店上新全链路：接收款目录（ERP 表 + 商品图 + 水
 
 # 抖店上新（A 段准备 + B 段建草稿）
 
-版本：1.2.3。本技能由原 `doudian-listing-prep`（A 段）与 `doudian-draft-lab`（B 段）合并，**统一发版**。目录内 `scripts/prep/` 与 `references/prep/` 是 A 段，`scripts/draft/` 与 `references/draft/` 是 B 段，`resources/` 共用。B 段默认走官方 CLI `doudian-open-cli` 的 API 上品链路。
+版本：1.3.0。本技能由原 `doudian-listing-prep`（A 段）与 `doudian-draft-lab`（B 段）合并，**统一发版**。目录内 `scripts/prep/` 与 `references/prep/` 是 A 段，`scripts/draft/` 与 `references/draft/` 是 B 段，`resources/` 共用。B 段默认走官方 CLI `doudian-open-cli` 的 API 上品链路。
 
 **每款商品一个多维表格**：Base 标题 = ERP 款式编码（如 `wt26101392`），只装这一款的资料、SKU 与流水。模板 Base「抖店上新模板」只含结构；每款第一次处理时从模板复制出它自己的 Base，再校准。
 
@@ -135,9 +135,9 @@ python scripts/prep/cli/rerun.py --folder F --style-code <ERP 款式编码> --mo
     ├── 02_图片处理/
     │   ├── 00_表格/             生图 skill 复制的 ERP 表格，A 段优先从这里读
     │   ├── 01_识别/             A 段写：识别清单_<批次>.json、media-plan.json
-    │   ├── 02_已分类/           图片处理 skill 写
+    │   ├── 02_已分类/           图片处理 skill 写（原图兜底分类时 A 段也会写入）
     │   ├── 03_待审核/
-    │   ├── 04_加工中间/         A 段写：vision/ 缩放副本
+    │   ├── 04_加工中间/         A 段写：vision/ 缩放副本、缩略图/ 分类缩略图、适配/ 原图保真适配副本
     │   └── 05_审核记录/
     ├── 03_成图/                 审核后成图：主图/ 主图3x4/ 白底图/ 细节图/ 细节图3x4/ 模特尺码图/ 模特尺码图3x4/ 规格图/ 水洗标/
     ├── 04_存档/
@@ -145,7 +145,8 @@ python scripts/prep/cli/rerun.py --folder F --style-code <ERP 款式编码> --mo
 ```
 
 - **成图目录名以款目录自带的 `00_说明/整理规则.json` 为准**：读 `targets[].final_dir`（如 `03_成图/主图3x4`），与生图 skill 共用同一份模板；缺该文件或某项时回退 `03_成图/<用途>`。改目录名只改模板，不改代码。
-- **取图优先级**：`03_成图/<用途>/` 优先；缺的用途按 `02_图片处理/01_识别/识别清单*.json` 回退到 `01_原始资料/`，再按文件名关键词兜底。材质图只从 `01_原始资料/` 取；`主图3x4`、`细节图3x4`、`模特尺码图3x4` 是派生用途，只从成图取、不回退。
+- **取图优先级**：`03_成图/<用途>/` 优先 → `02_图片处理/04_加工中间/适配/<用途>/`（仅成图全空时的原图保真适配层，成图一旦有图自动优先成图）→ `02_图片处理/01_识别/识别清单*.json` 指定的 `01_原始资料/` → 文件名关键词兜底。识别清单兼容图片处理 skill 的 `purposes`（英文用途 id）与本技能旧 `items` 格式；`unknown` 原图明确跳过、不归入主图。材质图只从 `01_原始资料/` 取；`主图3x4`、`细节图3x4`、`模特尺码图3x4` 是派生用途，只从成图取、不回退。
+- **原图兜底规则（`03_成图` 全空时）**：不修改/移动 `01_原始资料/`、不写 `03_成图/`；由宿主多模态模型逐张看缩略图分类，枚举 `main/white_bg/detail/wash_label/model_size/spec/unknown`（对应目录 `主图/白底图/细节图/水洗标/模特尺码图/规格图/未识别`），至少 1 张 `main`。适配副本只写 `02_图片处理/04_加工中间/适配/`：主图/白底图/规格图居中裁切 1:1（1200×1200 JPEG）；细节图/模特尺码图等比缩进 620–1290 的正方形白底画布（不裁切、居中留白，保证同时过 B 段主图 1:1 与商详宽度校验）；水洗标/材质图不走适配，直接从原图取。单色款识别不到规格图时适配层用主图副本顶替并告警；多色款缺某色不顶替，B 段照常报「规格图缺 <颜色>」；`主图3x4` 等派生用途不从原图造，缺图跳过告警。适配副本单张须 <3MiB（素材中心上限）。
 - **`03_成图` 九个用途**：主图、主图3x4、白底图、细节图、细节图3x4、模特尺码图、模特尺码图3x4、规格图、水洗标。其中 `细节图3x4`、`模特尺码图3x4`、`水洗标` 按整理规则**只归档、暂不上传**（唯一例外：`主图3x4` 只有 1 张时各补 1 张进 3:4 主图，见 B 段）；商详 8 步顺序与主图轮播顺序不变，细节图仍用 `细节图/`，尺码图仍用 `模特尺码图/尺码图.jpg`。
 - **规格图按颜色匹配**：文件名等于颜色名或以颜色名开头（`规格图/蓝色-正面.jpg`）。双色拼接颜色名含 `/`，文件名/目录名不能带 `/`：按去掉分隔符后的名字匹配（`规格图/黑色-杏色.jpg`，或颜色目录 `规格图/黑色／杏色/规格图.jpg`；`规格图/` 允许一层颜色子目录，其余成图目录仍只读一层）。
 - **ERP**：优先取 `02_图片处理/00_表格/`（生图 skill 复制过来的那一份）；那里没有唯一一份（目录不存在、空目录、或不止 1 个 xlsx）就去 `01_原始资料/` 找；多份时 `warnings` 会说明改用了哪份。两处都拿不到恰好 1 个 xlsx 才阻塞。
@@ -181,6 +182,16 @@ A 段不依赖静态类目字典（`references/draft/categories/`）、`resource
 
 > 旧静态资产维护脚本（`scripts/prep/cli/sync_category_assets.py`、`scripts/prep/cli/gen_field_rules.py` 及 `scripts/prep/tools/build_field_rules.py`）仅保留作离线兼容/历史参考，正常 A 段流程不再需要运行。
 
+### 原图兜底准备（`03_成图` 全空时，在断点续跑第 1 步之前）
+
+用户还没收到图片处理 skill 的成图、`03_成图` 九个用途目录都没有图片时，先完成原图分类与后续适配副本，不阻塞上品：
+
+1. `python scripts/prep/cli/prepare_raw_classify.py --folder F`
+   - `final_empty=false`：`03_成图` 已有成品图，跳过本小节，按原流程走。
+   - `need_classify=true`：按返回的 `prompt` 读提示词 `references/prep/classify-raw-prompt.md`（把 `{images}` 替换为返回的 `images` 每行一个文件名，`{colors}` 替换为 `colors` 的 JSON 数组），**逐张 Read** `thumbs[].thumb` 后输出分类 JSON，回复存成文件，执行 `python scripts/prep/cli/apply_raw_classify.py --folder F --reply <文件> --batch <batch>`。校验失败按 stderr 修正回复重试，不要绕过校验，也不要只看文件名猜用途。
+   - `need_classify=false`：已有覆盖全部原图的可用识别清单（`reused_identify`），直接继续。
+2. 正常跑完 A 段 1–7 步；第 7.5 步（仅 `final_empty=true`）执行原图适配，再跑第 8 步 `plan_media.py`。
+
 ### 断点续跑（每次启动先做）
 
 1. `python scripts/prep/cli/validate_folder.py --folder F` —— 有阻塞项（非 0 退出）就把 `blocks` 原样告诉用户，停下等修好；`warnings` 转告即可。返回里的 `style_code` 就是 ERP 款式编码（下称 `style_code`），Base 用它命名。
@@ -208,6 +219,7 @@ A 段不依赖静态类目字典（`references/draft/categories/`）、`resource
 5. **默认值**：`python scripts/prep/cli/apply_defaults.py --product R`。品牌、厚度（常规款）、适用年龄、适用季节、包邮（默认「包邮」）直接填；不填流行元素/加大码/下摆/含填充物。
 6. **弹力**：`python scripts/prep/cli/derive_stretch.py --product R`。
 7. **颜色归一**：`python scripts/prep/cli/normalize_colors.py --product R`（类目 cid 默认从商品「类目」字段行读取，也可用 `--category <cid>` 显式指定）。类目颜色能力来自实时 `/product/getProductUpdateRule`（按 cid 缓存 24 小时）。ERP 颜色名按 `resources/config/color-alias.json` 一一映射到类目标准色（米白→米白色）；单色不做模糊匹配、不自动新建自定义颜色。**双色拼接**（`黑色/杏色`、`海军蓝／象牙白`）逐段映射后拼成 `A/B`：命中类目选项直接用；未命中但类目颜色维度 `allow_custom=true` 且 `disable_add=false` 时作为自定义色放行（返回 `custom[]`，B 段会新建该规格值）；`disable_add=true` 的类目仍进 `pending`。可先加 `--dry-run` 只看计划。有 `pending`（未命中/缺编码/缺颜色）或写回 `failed` 时脚本非 0 退出：**停下把清单报给用户，在 Base「SKU图片明细」改原值后重跑**，不要带着未归一颜色继续，也不要让自动确认放行。
+7.5 **原图适配**（仅原图兜底即 `final_empty=true` 时）：`python scripts/prep/cli/adapt_raw_images.py --product R --folder F`。在 `02_图片处理/04_加工中间/适配/` 生成合规副本并按 Base 归一颜色对齐规格图文件名；重复运行幂等。`03_成图` 有图时脚本自动跳过。缺识别清单会非 0 退出，先回到「原图兜底准备」完成分类。
 8. **图序与白底图**：`python scripts/prep/cli/plan_media.py --product R --folder F`。商详固定 8 步：尺码图 → 主图 → 提示图 → 细节图 → 售后图 → 2.售前须知 → 3.洗护方式 → 养护图。图序写到 `02_图片处理/01_识别/media-plan.json`；通用图只记路径，从 `商品素材库/_通用图/` 取。
 9. **标题**：`python scripts/prep/cli/generate_title.py --product R`。
 10. **标记收集完成**：`python scripts/prep/cli/batch_status.py --batch-no <style_code> --mark-collected`。
@@ -269,7 +281,7 @@ python scripts/draft/api_draft.py --style-code <款式编码> --folder <款目�
 - **主图3:4**：取 `03_成图/主图3x4/` 成品，与 `03_成图/主图/` 同名同序；成品只有 1 张时 `plan_media.py` 已从 `细节图3x4/`、`模特尺码图3x4/` 各补 1 张进 `main_3_4`。
 - **只归档、暂不上传**：`03_成图/细节图3x4/`、`模特尺码图3x4/`、`水洗标/`（主图3:4 补位例外）。
 - **通用图**：售后图按款字段「包邮」= 包邮→`有运费险.jpg`，不包邮→`无运费险.jpg`（无兜底，缺图阻塞）；提示图/售前须知/洗护方式/养护图优先 `_通用图/`，缺项回退技能自带 `resources/shared/`。
-- 规格图按颜色一色一张：读 `spec_by_color`（颜色→路径）；旧 `media-plan.json` 缺该键时从 `03_成图/规格图/` 文件名重建。缺任一所售颜色的规格图 `check_images` 报「规格图缺 <颜色>」并阻塞，不拿别的颜色顶替。
+- 规格图按颜色一色一张：读 `spec_by_color`（颜色→路径，可来自 `03_成图/规格图/` 或成图全空时的 `02_图片处理/04_加工中间/适配/规格图/`）；旧 `media-plan.json` 缺该键时从 `03_成图/规格图/` 文件名重建。缺任一所售颜色的规格图 `check_images` 报「规格图缺 <颜色>」并阻塞，不拿别的颜色顶替。
 - 解析结果与素材 URL、sha256 写 `F/05_日志/<款式编码>.json`。
 
 ### 素材上传与图片约束
@@ -293,6 +305,6 @@ python scripts/draft/api_draft.py --style-code <款式编码> --folder <款目�
 
 - 依赖开放平台接口权限（A 段实时类目/规则与 B 段共用）：`/product/listV2`（配置向导只读验证）、`/shop/getShopCategory`、`/product/getCatePropertyV2`、`/product/getProductUpdateRule`、`/brand/list`、`/freightTemplate/list`、`/open/materialToken`、`/material/uploadImageSync`、`/material/queryMaterialDetail`、`/product/addV2`、`/product/detail`、`/product/createComponentTemplateV2`（尺码表；失败记 `failed: 尺码表` 但草稿仍保存为阻塞）。权限不足时把接口错误原样报告，不绕过。
 - 只建草稿（`commit=false`、`start_sale_type=1`），不发布、不提交审核、不改正式商品。
-- 白底图、主图3:4 均为成品，只上传，不调用平台 AI 修图/裁剪。
+- 白底图、主图3:4 均为成品，只上传，不调用平台 AI 修图/裁剪；`03_成图` 全空时白底图可来自 A 段保真适配副本（`适配/白底图/`），主图3:4 缺图按原规则跳过并告警。
 - 不调用也不依赖平台 AI/分类器/模型服务；开放平台凭据由客户本人在本机向导页面填写，脚本只转交本机 `doudian-open-cli` 保存，不接触抖店账号密码、不读 Cookie，密钥不进对话/日志/技能文件/Base。
 - 旧浏览器路径（`fill_plan.py render`、`doudian_fill.js`、`save_draft.js`）只在 API 链路不可用时备用，正常流程不调用 Playwright。

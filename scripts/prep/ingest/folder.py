@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from core.raw_classify import parse_identify
 from ingest.erp_excel import parse_erp_workbook
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
@@ -30,6 +31,7 @@ IDENTIFY_DIR = f"{WORK_DIR}/01_识别"
 CLASSIFIED_DIR = f"{WORK_DIR}/02_已分类"
 CANDIDATE_DIR = f"{WORK_DIR}/03_待审核"
 INTERMEDIATE_DIR = f"{WORK_DIR}/04_加工中间"
+ADAPTED_DIR = f"{INTERMEDIATE_DIR}/适配"
 REVIEW_DIR = f"{WORK_DIR}/05_审核记录"
 FINAL_DIR = "03_成图"
 ARCHIVE_DIR = "04_存档"
@@ -149,24 +151,55 @@ def _classify(name):
     return None
 
 
-def _load_identify(root, warnings):
-    """读 02_图片处理/01_识别/识别清单*.json 的 {文件名: 用途}；没有或坏了返回 {}。"""
+def latest_identify_path(root):
+    """自然序最新的 02_图片处理/01_识别/识别清单*.json；没有返回 None。"""
     folder = os.path.join(root, IDENTIFY_DIR)
-    files = sorted(glob.glob(os.path.join(folder, "识别清单*.json")))
-    if not files:
-        return {}
+    files = sorted(glob.glob(os.path.join(folder, "识别清单*.json")),
+                   key=lambda p: _natural_key(os.path.basename(p)))
+    return files[-1] if files else None
+
+
+def read_identify(root, warnings=None):
+    """读最新识别清单：返回 (路径, parse_identify 结果)；没有返回 (None, 空结构)。"""
+    path = latest_identify_path(root)
+    empty = {"format": None, "purposes": {}, "spec_colors": {}, "errors": []}
+    if not path:
+        return None, empty
     try:
-        with open(files[-1], encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError) as exc:
-        warnings.append(f"识别清单解析失败，改用文件名回退: {exc}")
-        return {}
-    mapping = {}
-    for item in data.get("items") or []:
-        name, use = item.get("file"), item.get("usage")
-        if name and use in IDENTIFY_USES:
-            mapping[name] = use
-    return mapping
+        if warnings is not None:
+            warnings.append(f"识别清单解析失败，改用文件名回退: {exc}")
+        return path, {"format": None, "purposes": {}, "spec_colors": {}, "errors": [str(exc)]}
+    parsed = parse_identify(data)
+    if parsed["errors"] and warnings is not None:
+        warnings.append(f"识别清单有无法识别的用途，已忽略: {'；'.join(parsed['errors'][:3])}")
+    return path, parsed
+
+
+def _load_identify(root, warnings):
+    """读 02_图片处理/01_识别/识别清单*.json 的 {文件名: 用途}；没有或坏了返回 {}。"""
+    return read_identify(root, warnings)[1]["purposes"]
+
+
+def list_raw_images(root, warnings=None):
+    """01_原始资料 平铺图片的 basename 列表（自然序）。"""
+    found = _scan_flat(root, RAW_DIR, warnings if warnings is not None else [])
+    return [os.path.basename(rel) for rel in found]
+
+
+def raw_image_purposes(root, warnings=None):
+    """01_原始资料 每张图的用途：识别清单优先，其次文件名关键词，最后回退「主图」；
+    识别清单明确标为未识别的值保留为空串。"""
+    identify = read_identify(root, warnings)[1]["purposes"]
+    out = {}
+    for name in list_raw_images(root, warnings):
+        if name in identify:
+            out[name] = identify[name]
+        else:
+            out[name] = _classify(name) or FALLBACK_USE
+    return out
 
 
 def _load_mapping():
@@ -223,15 +256,33 @@ def _collect_new_layout(root, warnings):
     for use, dirname in _final_dirs(root, warnings).items():
         images[use] = _scan_dir(root, dirname, warnings, allow_subdir=(use == "规格图"))
 
+    adapted_used = []
+    for use in FINAL_USES:
+        if images[use]:
+            continue
+        found = _scan_dir(root, f"{ADAPTED_DIR}/{use}", [], allow_subdir=False)
+        if found:
+            images[use] = found
+            adapted_used.append(use)
+    if adapted_used:
+        warnings.append(f"03_成图 为空，使用原图分类与适配副本: {'、'.join(adapted_used)}")
+
     flat = _scan_flat(root, RAW_DIR, warnings)
     identify = _load_identify(root, warnings)
-    # 成图已有的用途不再用原始图补；缺的用途把原始资料里同用途的图全部收进来
+    # 成图/适配层已有的用途不再用原始图补；缺的用途把原始资料里同用途的图全部收进来
     final_have = {u for u in FINAL_USES if images[u]}
     fallback = []
     kept = 0
+    unknown_ignored = 0
     for rel in flat:
         name = os.path.basename(rel)
-        use = identify.get(name) or _classify(name)
+        if name in identify:
+            use = identify[name]
+            if use == "":
+                unknown_ignored += 1
+                continue
+        else:
+            use = _classify(name)
         if use is None:
             fallback.append(rel)
             use = FALLBACK_USE
@@ -240,6 +291,8 @@ def _collect_new_layout(root, warnings):
             images[use].append(rel)
             if use == FALLBACK_USE:
                 kept += 1
+    if unknown_ignored:
+        warnings.append(f"有 {unknown_ignored} 张原图识别为未识别，已跳过")
     if fallback:
         if kept:
             warnings.append(f"有 {len(fallback)} 张原图未识别用途，已按「{FALLBACK_USE}」处理 {kept} 张；"
@@ -278,11 +331,8 @@ def _find_erp(root, raw_root, warnings=None):
     return None, f"缺少 ERP 商品资料 xlsx（{ERP_DIR} 或 {RAW_DIR}）" + (f"：{detail}" if detail else "")
 
 
-def erp_style_code(root: str, erp_parse=parse_erp_workbook, mapping: dict | None = None) -> str | None:
-    """只读取款目录的 ERP 款式编码，用于目录名与改款编码不一致时定位该款。
-
-    不做阻塞判断：找不到表、解析失败、或不是恰好 1 个款式时返回 None，由调用方退回目录名。
-    """
+def erp_styles(root: str, erp_parse=parse_erp_workbook, mapping: dict | None = None):
+    """解析款目录的 ERP 表格，返回款式列表；找不到表或解析失败返回 None。"""
     raw_root = os.path.join(root, RAW_DIR)
     erp_path, erp_block = _find_erp(root, raw_root)
     if erp_block or not erp_path:
@@ -291,6 +341,23 @@ def erp_style_code(root: str, erp_parse=parse_erp_workbook, mapping: dict | None
         styles = erp_parse(erp_path, mapping if mapping is not None else _load_mapping())
     except Exception:
         return None
+    return styles or None
+
+
+def has_final_images(root: str) -> bool:
+    """03_成图（或整理规则里的成图目录）任一用途有图片即 True。"""
+    for use, dirname in _final_dirs(root, []).items():
+        if _scan_dir(root, dirname, [], allow_subdir=(use == "规格图")):
+            return True
+    return False
+
+
+def erp_style_code(root: str, erp_parse=parse_erp_workbook, mapping: dict | None = None) -> str | None:
+    """只读取款目录的 ERP 款式编码，用于目录名与改款编码不一致时定位该款。
+
+    不做阻塞判断：找不到表、解析失败、或不是恰好 1 个款式时返回 None，由调用方退回目录名。
+    """
+    styles = erp_styles(root, erp_parse, mapping)
     if not styles or len(styles) != 1:
         return None
     return styles[0]["style_code"]
